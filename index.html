@@ -57,6 +57,9 @@
   .brand .tag{font-size:11.5px;font-weight:700;color:#ffe08a}
   .nav-group{margin-top:18px}
   .nav-group-title{font-size:11.5px;font-weight:700;color:var(--side-muted);padding:0 10px 7px}
+  .nav-group.reports{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;padding:12px 8px 8px}
+  .nav-group.reports .nav-group-title{font-size:13.5px;font-weight:800;color:#fff;padding:0 8px 8px}
   .nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;
     color:var(--side-ink);font-size:15px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer;min-height:44px}
   .nav-item svg{width:20px;height:20px;flex:none;opacity:.9}
@@ -203,7 +206,26 @@
     padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     max-height:86dvh;overflow-y:auto}
   .sheet-card h3{margin:0 0 14px;font-size:18px}
+  .sheet-group{margin-bottom:16px}
+  .sheet-group-title{font-size:13px;font-weight:800;color:var(--muted);margin:0 2px 8px}
+  .sheet-group.reports{background:var(--green-soft);border:1.5px solid var(--green);
+    border-radius:16px;padding:13px 12px 12px}
+  .sheet-group.reports .sheet-group-title{font-size:16px;color:var(--green-ink);margin:0 2px 10px}
   .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sheet-grid.reports-grid{grid-template-columns:repeat(2,1fr)}
+  .sheet-item .desc{font-size:11px;font-weight:600;opacity:.85;line-height:1.5}
+  .sheet-item.featured{grid-column:span 2;background:var(--green);color:#fff;min-height:76px}
+  .sheet-item.featured.active{background:var(--green-dark)}
+  .report-links{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .report-link{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:start;
+    background:var(--green-soft);color:var(--green-ink);border:1px solid var(--border);
+    border-radius:12px;padding:14px;cursor:pointer;font-size:15px;font-weight:800;min-height:76px}
+  .report-link svg{width:22px;height:22px}
+  .report-link span{font-size:12px;font-weight:600;color:var(--muted);line-height:1.55}
+  .report-link.primary{background:var(--green);color:#fff;border-color:var(--green)}
+  .report-link.primary span{color:#e6f3d8}
+  @media(max-width:760px){.report-links{grid-template-columns:repeat(2,1fr)}
+    .report-link.primary{grid-column:span 2}}
   .sheet-item{background:var(--green-soft);border:0;border-radius:14px;padding:16px 6px;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--green-ink);min-height:84px}
   .sheet-item svg{width:24px;height:24px}
@@ -255,6 +277,7 @@
       font-size:11.5px;font-weight:700;color:var(--muted);padding:7px 2px;border-radius:10px;position:relative;min-height:52px}
     .bottom-item svg{width:22px;height:22px}
     .bottom-item.active{color:var(--green-dark);background:var(--green-soft)}
+    .bottom-item.wide-label{font-size:10.5px;line-height:1.3}
     .bottom-item .nav-badge{position:absolute;top:2px;inset-inline-end:calc(50% - 24px);margin:0}
     .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   }
@@ -295,11 +318,11 @@
         <button class="nav-item" data-view="now"><svg><use href="#i-clock"/></svg>الموجودين دلوقتي<span class="nav-badge" id="now-badge" hidden>0</span></button>
         <button class="nav-item" data-view="alerts"><svg><use href="#i-alert"/></svg>التنبيهات<span class="nav-badge alert" id="alerts-badge" hidden>0</span></button>
       </div>
-      <div class="nav-group">
+      <div class="nav-group reports">
         <div class="nav-group-title">الموظفين والتقارير</div>
         <button class="nav-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
-        <button class="nav-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
         <button class="nav-item" data-view="monthdetail"><svg><use href="#i-table"/></svg>حضور الشهر بالتفصيل</button>
+        <button class="nav-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
         <button class="nav-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
         <button class="nav-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
       </div>
@@ -364,8 +387,8 @@
       <div class="panel">
         <div class="panel-head"><h3 id="home-month-title">ملخص الشهر</h3>
           <span class="inline-fields">
-            <button class="btn secondary small hide-mobile" data-view="monthdetail">يوم بيوم</button>
-            <button class="btn secondary small hide-mobile" data-view="monthly">التجميعة</button>
+            <button class="btn secondary small" data-view="monthdetail">حضور الشهر بالتفصيل</button>
+            <button class="btn secondary small" data-view="monthly">ملخص الشهر</button>
           </span></div>
         <div id="home-month"></div>
       </div>
@@ -399,6 +422,25 @@
 
     <!-- الموظفين -->
     <section class="view" id="view-employees" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>الموظفين والتقارير</h3>
+          <span class="hint">كل تقارير الشهر من مكان واحد</span></div>
+        <div class="report-links">
+          <button type="button" class="report-link primary" data-view="monthdetail">
+            <svg><use href="#i-table"/></svg>حضور الشهر بالتفصيل
+            <span>الشهر كله يوم بيوم: كل موظف جه الساعة كام ومشي الساعة كام</span></button>
+          <button type="button" class="report-link" data-view="monthly">
+            <svg><use href="#i-chart"/></svg>ملخص الشهر
+            <span>تجميعة أيام الحضور والغياب وإجمالي الساعات</span></button>
+          <button type="button" class="report-link" data-view="recent">
+            <svg><use href="#i-list"/></svg>آخر البصمات
+            <span>أحدث 100 بصمة وصلت من الجهاز</span></button>
+          <button type="button" class="report-link" data-view="money">
+            <svg><use href="#i-money"/></svg>حساب الفلوس
+            <span>قيمة النقص والزيادة بالجنيه</span></button>
+        </div>
+        <p class="note">وملف كل موظف تحت: دوس «فتح الملف» عند أي اسم عشان تشوف شهره هو لوحده يوم بيوم.</p>
+      </div>
       <div class="emp-grid" id="employees-grid"></div>
       <p class="note">دوس على «فتح الملف» عند أي موظف عشان تشوف تاريخه كله في الشهر المختار يوم بيوم.</p>
     </section>
@@ -607,26 +649,39 @@
   <button class="bottom-item" data-view="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
   <button class="bottom-item" data-view="daily"><svg><use href="#i-cal"/></svg>الحضور</button>
   <button class="bottom-item" data-view="now"><svg><use href="#i-clock"/></svg>دلوقتي<span class="nav-badge" id="bottom-now-badge" hidden>0</span></button>
-  <button class="bottom-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
+  <button class="bottom-item wide-label" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين والتقارير</button>
   <button class="bottom-item" id="more-btn"><svg><use href="#i-grid"/></svg>المزيد</button>
 </nav>
 
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-card" role="dialog" aria-label="كل الأقسام">
-    <h3>كل الأقسام</h3>
-    <div class="sheet-grid">
-      <button class="sheet-item" data-view="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
-      <button class="sheet-item" data-view="daily"><svg><use href="#i-cal"/></svg>الحضور اليومي</button>
-      <button class="sheet-item" data-view="now"><svg><use href="#i-clock"/></svg>الموجودين دلوقتي</button>
-      <button class="sheet-item" data-view="alerts"><svg><use href="#i-alert"/></svg>التنبيهات</button>
-      <button class="sheet-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
-      <button class="sheet-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
-      <button class="sheet-item" data-view="monthdetail"><svg><use href="#i-table"/></svg>حضور الشهر بالتفصيل</button>
-      <button class="sheet-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
-      <button class="sheet-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
-      <button class="sheet-item" data-view="manual"><svg><use href="#i-edit"/></svg>تعديل بصمة</button>
-      <button class="sheet-item" data-view="rest"><svg><use href="#i-rest"/></svg>الراحة والإجازات</button>
-      <button class="sheet-item" data-view="settings"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+    <h3>المنيو</h3>
+    <div class="sheet-group reports">
+      <p class="sheet-group-title">الموظفين والتقارير</p>
+      <div class="sheet-grid reports-grid">
+        <button class="sheet-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
+        <button class="sheet-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
+        <button class="sheet-item featured" data-view="monthdetail"><svg><use href="#i-table"/></svg>حضور الشهر بالتفصيل<span class="desc">الشهر كله يوم بيوم: جه الساعة كام ومشي الساعة كام</span></button>
+        <button class="sheet-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
+        <button class="sheet-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
+      </div>
+    </div>
+    <div class="sheet-group">
+      <p class="sheet-group-title">المتابعة</p>
+      <div class="sheet-grid">
+        <button class="sheet-item" data-view="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
+        <button class="sheet-item" data-view="daily"><svg><use href="#i-cal"/></svg>الحضور اليومي</button>
+        <button class="sheet-item" data-view="now"><svg><use href="#i-clock"/></svg>الموجودين دلوقتي</button>
+        <button class="sheet-item" data-view="alerts"><svg><use href="#i-alert"/></svg>التنبيهات</button>
+      </div>
+    </div>
+    <div class="sheet-group">
+      <p class="sheet-group-title">الإدارة</p>
+      <div class="sheet-grid">
+        <button class="sheet-item" data-view="manual"><svg><use href="#i-edit"/></svg>تعديل بصمة</button>
+        <button class="sheet-item" data-view="rest"><svg><use href="#i-rest"/></svg>الراحة والإجازات</button>
+        <button class="sheet-item" data-view="settings"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+      </div>
     </div>
     <button class="btn secondary" id="sheet-close" style="width:100%;margin-top:14px">إغلاق</button>
   </div>
@@ -973,10 +1028,10 @@
     daily:     ["الحضور اليومي", "الحضور والانصراف والنقص والزيادة على شيفت 8 ساعات"],
     now:       ["الموجودين دلوقتي", "مين لسه في الشيفت وبقاله قد إيه"],
     alerts:    ["التنبيهات", "اللي محتاج انتباهك في اليوم المختار"],
-    employees: ["الموظفين", "دوس على أي موظف عشان تفتح ملفه في الشهر"],
-    profile:   ["ملف الموظف", "تاريخ الحضور يوم بيوم في الشهر المختار"],
-    monthly:   ["ملخص الشهر", "تجميعة الشهر: أيام الحضور والغياب وإجمالي الساعات لكل موظف"],
-    monthdetail:["حضور الشهر بالتفصيل", "الشهر كله يوم بيوم: جه الساعة كام ومشي الساعة كام"],
+    employees: ["الموظفين والتقارير", "تقارير الشهر، ودوس على أي موظف عشان تفتح ملفه"],
+    profile:   ["ملف الموظف", "الموظفين والتقارير — تاريخ الحضور يوم بيوم في الشهر المختار"],
+    monthly:   ["ملخص الشهر", "الموظفين والتقارير — تجميعة الشهر: أيام الحضور والغياب وإجمالي الساعات لكل موظف"],
+    monthdetail:["حضور الشهر بالتفصيل", "الموظفين والتقارير — الشهر كله يوم بيوم: جه الساعة كام ومشي الساعة كام"],
     recent:    ["آخر البصمات", "أحدث 100 بصمة وصلت من الجهاز"],
     manual:    ["تعديل بصمة ناقصة", "ضيف حضور أو انصراف يدويًا لو حد نسي يبصم"],
     rest:      ["أيام الراحة والإجازات", "عشان الغياب ما يتحسبش في يوم الراحة"],
@@ -1463,8 +1518,12 @@
       document.getElementById("view-" + v).hidden = v !== view;
     });
     var navView = view === "profile" ? "employees" : view;
+    var reportsViews = ["employees","profile","monthdetail","monthly","recent","money"];
     document.querySelectorAll("[data-view]").forEach(function(btn){
       var active = btn.getAttribute("data-view") === navView;
+      if (btn.classList.contains("bottom-item") &&
+          btn.getAttribute("data-view") === "employees")
+        active = reportsViews.indexOf(view) !== -1;
       btn.classList.toggle("active", active);
       if (btn.classList.contains("nav-item") || btn.classList.contains("bottom-item")){
         if (active) btn.setAttribute("aria-current", "page");
@@ -1474,6 +1533,8 @@
     document.getElementById("view-title").textContent =
       view === "profile" && currentEmployee ? "ملف " + currentEmployee : VIEWS[view][0];
     document.getElementById("view-sub").textContent = VIEWS[view][1];
+    document.getElementById("more-btn").classList.toggle("active",
+      ["alerts","manual","rest","settings"].indexOf(view) !== -1);
     document.getElementById("sheet").hidden = true;
     if (view !== "profile"){
       try { history.replaceState(null, "", "#" + view); } catch(e){}
