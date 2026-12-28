@@ -1,0 +1,1643 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>حضور الجيم — نسخة تجريبية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#edf1ec; --panel:#fff; --ink:#1e2a1e; --muted:#65736a; --line:#e3eae2;
+    --border:#d7e0d5; --green:#5da332; --green-dark:#3f7d1e; --green-soft:#eaf4df;
+    --green-ink:#2f5717; --red:#c92a1d; --blue:#1266ad; --input-border:#c3d2bf;
+    --side-bg:#15351d; --side-ink:#dcebd2; --side-muted:#9dbb93; --side-active:#2a5a34;
+    --badge-green-bg:#e0f2cf; --badge-green-ink:#32650f;
+    --badge-red-bg:#fbe0dd; --badge-red-ink:#a81f14;
+    --badge-blue-bg:#ddeffb; --badge-blue-ink:#0b5794;
+    --badge-orange-bg:#fdeed0; --badge-orange-ink:#8f5600;
+    --badge-gray-bg:#e7ebe7; --badge-gray-ink:#4c5a4f;
+    --sample-bg:#fdf3d3; --sample-ink:#6d5400; --sample-border:#e8cf7e;
+    --shadow:0 1px 2px rgba(21,53,29,.06),0 4px 14px rgba(21,53,29,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121714; --panel:#1c2320; --ink:#e9f0e8; --muted:#9fb0a1; --line:#2b362f;
+      --border:#2b362f; --green:#6db83e; --green-dark:#9ad96e; --green-soft:#24351c;
+      --green-ink:#bde39c; --red:#ff8577; --blue:#74bdf2; --input-border:#3b4a3f;
+      --side-bg:#0d1a10; --side-ink:#dcebd2; --side-muted:#8fae85; --side-active:#21452a;
+      --badge-green-bg:#2a4420; --badge-green-ink:#a9e284;
+      --badge-red-bg:#4a2622; --badge-red-ink:#ffb3ab;
+      --badge-blue-bg:#1d3a52; --badge-blue-ink:#a5d3f7;
+      --badge-orange-bg:#4a3a17; --badge-orange-ink:#ffd58a;
+      --badge-gray-bg:#2e3831; --badge-gray-ink:#c2cec3;
+      --sample-bg:#3a3112; --sample-ink:#ffe08a; --sample-border:#77631e;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Cairo",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  button,input,select,textarea{font-family:inherit}
+  :focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100dvh}
+
+  /* ---------- القائمة الجانبية ---------- */
+  .sidebar{background:var(--side-bg);color:var(--side-ink);position:sticky;top:0;height:100dvh;
+    display:flex;flex-direction:column;padding:20px 14px 14px;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .brand-mark{width:42px;height:42px;border-radius:12px;background:var(--green);color:#fff;flex:none;
+    display:grid;place-items:center}
+  .brand-mark svg{width:24px;height:24px}
+  .brand h1{font-size:19px;margin:0;line-height:1.25;color:#fff}
+  .brand .tag{font-size:11.5px;font-weight:700;color:#ffe08a}
+  .nav-group{margin-top:18px}
+  .nav-group-title{font-size:11.5px;font-weight:700;color:var(--side-muted);padding:0 10px 7px}
+  .nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;
+    color:var(--side-ink);font-size:15px;font-weight:600;padding:10px;border-radius:10px;cursor:pointer;min-height:44px}
+  .nav-item svg{width:20px;height:20px;flex:none;opacity:.9}
+  .nav-item:hover{background:rgba(255,255,255,.07)}
+  .nav-item.active{background:var(--side-active);color:#fff}
+  .nav-badge{margin-inline-start:auto;background:var(--green);color:#fff;font-size:11.5px;font-weight:800;
+    min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+  .nav-badge.alert{background:#d64541}
+  .nav-badge[hidden]{display:none}
+  .side-foot{margin-top:auto;padding:14px 10px 2px;border-top:1px solid rgba(255,255,255,.12);
+    font-size:12.5px;color:var(--side-muted);line-height:1.7}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#a5e36e;margin-inline-end:6px;vertical-align:1px}
+  @media (prefers-reduced-motion:no-preference){
+    .live-dot{animation:pulse 2s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    .view{animation:fade .18s ease}
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+  }
+
+  /* ---------- المحتوى ---------- */
+  main{padding:22px 26px 40px;max-width:1220px;width:100%;margin:0 auto;min-width:0}
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .topbar h2{font-size:27px;margin:0;line-height:1.3}
+  .topbar .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .top-meta{font-size:13px;color:var(--muted);text-align:end;line-height:1.7}
+  .sample-banner{background:var(--sample-bg);color:var(--sample-ink);border:1px solid var(--sample-border);
+    border-radius:10px;padding:9px 14px;font-size:13.5px;margin:16px 0 0;text-align:center}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:var(--panel);
+    border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:12px 14px;margin:14px 0 6px}
+  .toolbar label{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:5px}
+  input,select,textarea{padding:9px 11px;border:1px solid var(--input-border);border-radius:9px;font-size:15px;
+    background:var(--panel);color:var(--ink);min-height:44px}
+  textarea{min-height:44px;resize:vertical}
+  .btn{padding:10px 16px;border:0;border-radius:9px;background:var(--green);color:#fff;font-weight:700;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-size:14.5px;text-decoration:none}
+  .btn:hover{background:var(--green-dark)}
+  .btn.secondary{background:var(--panel);color:var(--green-dark);border:1px solid var(--green)}
+  .btn.secondary:hover{background:var(--green-soft)}
+  .btn.danger{background:var(--panel);color:var(--red);border:1px solid var(--red)}
+  .btn.small{min-height:38px;padding:7px 12px;font-size:13.5px}
+  .refresh-note{color:var(--muted);font-size:12.5px;margin:8px 2px 14px}
+  .view[hidden]{display:none}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);
+    padding:18px;margin-bottom:16px}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .panel-head h3{font-size:18px;margin:0}
+  .panel-head .hint{color:var(--muted);font-size:13px}
+  .note{color:var(--muted);font-size:13px;line-height:1.75;margin:12px 0 0}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+  .stat .row{display:flex;justify-content:space-between;align-items:center}
+  .stat .label{font-size:13px;color:var(--muted);font-weight:700}
+  .stat .icon{width:34px;height:34px;border-radius:10px;background:var(--green-soft);color:var(--green-dark);
+    display:grid;place-items:center}
+  .stat .icon svg{width:19px;height:19px}
+  .stat .value{font-size:34px;font-weight:800;line-height:1.2;margin-top:4px}
+  .stat .value.small{font-size:23px;padding-top:6px}
+  .stat .foot{font-size:12.5px;color:var(--muted)}
+  .green{color:var(--green-dark)} .red{color:var(--red)} .blue{color:var(--blue)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:start;white-space:nowrap;font-size:14.5px}
+  th{background:var(--green-soft);color:var(--green-ink);font-size:12.5px;font-weight:800}
+  th:first-child{border-start-start-radius:9px} th:last-child{border-start-end-radius:9px}
+  tbody tr:hover{background:var(--green-soft)}
+  td.name{font-weight:700;unicode-bidi:plaintext}
+  .name-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;unicode-bidi:plaintext}
+  .name-link:hover{color:var(--green-dark);text-decoration:underline}
+  .short{color:var(--red);font-weight:700} .over{color:var(--blue);font-weight:700}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;
+    background:var(--badge-gray-bg);color:var(--badge-gray-ink)}
+  .badge.green{background:var(--badge-green-bg);color:var(--badge-green-ink)}
+  .badge.red{background:var(--badge-red-bg);color:var(--badge-red-ink)}
+  .badge.blue{background:var(--badge-blue-bg);color:var(--badge-blue-ink)}
+  .badge.orange{background:var(--badge-orange-bg);color:var(--badge-orange-ink)}
+  .empty{text-align:center;color:var(--muted);padding:22px 10px}
+  .avatar{width:42px;height:42px;border-radius:50%;background:var(--green-soft);color:var(--green-dark);
+    font-weight:800;display:grid;place-items:center;flex:none;font-size:15px}
+  .person{display:flex;align-items:center;gap:11px;min-width:0}
+  .person .who{min-width:0}
+  .person .who b{display:block;unicode-bidi:plaintext;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .person .who span{font-size:12.5px;color:var(--muted)}
+  .now-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .now-row:last-child{border-bottom:0}
+  .now-row .grow{flex:1;min-width:0}
+  .progress{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:7px}
+  .progress i{display:block;height:100%;background:var(--green);border-radius:999px}
+  .progress i.over-bar{background:#e08a00}
+  .elapsed{font-weight:800;font-size:17px;white-space:nowrap}
+  .alert-item{display:flex;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line);align-items:flex-start;line-height:1.65}
+  .alert-item:last-child{border-bottom:0}
+  .alert-dot{width:10px;height:10px;border-radius:50%;flex:none;margin-top:8px;background:var(--muted)}
+  .alert-dot.danger{background:var(--red)} .alert-dot.warn{background:#e08a00} .alert-dot.info{background:var(--blue)}
+  .emp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .emp-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+  .emp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0;text-align:center}
+  .emp-stats div{background:var(--green-soft);border-radius:10px;padding:8px 4px}
+  .emp-stats b{display:block;font-size:16px}
+  .emp-stats span{font-size:11.5px;color:var(--muted)}
+  .form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .form-grid label{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:5px}
+  .form-grid .wide{grid-column:span 2}
+  .list-row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .list-row:last-child{border-bottom:0}
+  .list-row .grow{flex:1;min-width:180px}
+  .setting-row{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .setting-row:last-child{border-bottom:0}
+  .setting-row .grow{flex:1;min-width:220px}
+  .setting-row h4{margin:0 0 3px;font-size:15.5px}
+  .setting-row p{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+  .switch{width:54px;height:30px;border-radius:999px;border:0;background:var(--line);cursor:pointer;position:relative;flex:none;padding:0}
+  .switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s ease}
+  .switch.on{background:var(--green)}
+  .switch.on::after{transform:translateX(-24px)}
+  .inline-fields{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .inline-fields label{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:5px}
+  .inline-fields input{width:110px}
+  tfoot td{font-weight:800;background:var(--green-soft)}
+  .toast{position:fixed;bottom:26px;inset-inline:0;margin-inline:auto;width:max-content;max-width:92vw;z-index:60;
+    background:var(--side-bg);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14.5px;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s ease;text-align:center}
+  .toast.show{opacity:1}
+  .overlay{position:fixed;inset:0;background:rgba(10,20,12,.55);z-index:70;display:grid;place-items:center;padding:18px}
+  .overlay[hidden]{display:none}
+  .lock-card{background:var(--panel);border-radius:18px;padding:30px 26px;max-width:380px;width:100%;text-align:center;box-shadow:var(--shadow)}
+  .lock-card .brand-mark{margin:0 auto 12px}
+  .lock-card h3{margin:0 0 6px;font-size:20px}
+  .lock-card p{color:var(--muted);font-size:13.5px;line-height:1.7}
+  .lock-card input{width:100%;text-align:center;margin:10px 0}
+  .lock-card .btn{width:100%}
+  .lock-error{color:var(--red);font-size:13px;min-height:20px;font-weight:700}
+  .sheet{position:fixed;inset:0;background:rgba(10,20,12,.55);z-index:65;display:flex;align-items:flex-end}
+  .sheet[hidden]{display:none}
+  .sheet-card{background:var(--panel);width:100%;border-radius:20px 20px 0 0;padding:18px 16px;
+    padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    max-height:86dvh;overflow-y:auto}
+  .sheet-card h3{margin:0 0 14px;font-size:18px}
+  .sheet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sheet-item{background:var(--green-soft);border:0;border-radius:14px;padding:16px 6px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--green-ink);min-height:84px}
+  .sheet-item svg{width:24px;height:24px}
+  .sheet-item.active{background:var(--green);color:#fff}
+  .bottom-nav{display:none}
+  .mobile-brand{display:none}
+
+  @media(max-width:980px){
+    .cards{grid-template-columns:repeat(2,1fr)}
+    .grid-2{grid-template-columns:1fr}
+    .emp-grid{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:760px){
+    .app{grid-template-columns:1fr}
+    .sidebar{display:none}
+    main{padding:14px 12px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .mobile-brand{display:flex;align-items:center;gap:10px;background:var(--side-bg);color:#fff;
+      margin:-14px -12px 16px;padding:14px 16px}
+    .mobile-brand .brand-mark{width:38px;height:38px}
+    .mobile-brand h1{font-size:18px;margin:0;line-height:1.25}
+    .mobile-brand .tag{font-size:11.5px;font-weight:700;color:#ffe08a}
+    .mobile-brand .meta{margin-inline-start:auto;font-size:12px;color:var(--side-muted);text-align:end;line-height:1.6}
+    .hide-mobile{display:none !important}
+    .topbar h2{font-size:23px}
+    .top-meta{display:none}
+    .toolbar label{flex:1 1 140px}
+    .toolbar input{width:100%}
+    .panel{padding:14px}
+    .form-grid{grid-template-columns:1fr}
+    .form-grid .wide{grid-column:auto}
+    .emp-stats{grid-template-columns:repeat(2,1fr)}
+    table,thead,tbody,tr,td{display:block;width:100%}
+    thead{position:absolute;left:-9999px;top:-9999px}
+    tbody tr,tfoot tr{border:1px solid var(--border);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--panel)}
+    tbody tr:hover{background:var(--panel)}
+    td{border-bottom:1px solid var(--line);padding:8px 2px;display:flex;justify-content:space-between;
+      align-items:center;gap:14px;white-space:normal;text-align:left}
+    td:last-child{border-bottom:0}
+    td::before{content:attr(data-label);font-size:12px;font-weight:700;color:var(--muted);text-align:right;flex:none}
+    td.name{font-size:16.5px}
+    td.name::before{content:""}
+    td.empty{display:block;text-align:center}
+    td.empty::before{content:""}
+    .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:50;
+      background:var(--panel);border-top:1px solid var(--border);
+      padding:6px 4px max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+    .bottom-item{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:11.5px;font-weight:700;color:var(--muted);padding:7px 2px;border-radius:10px;position:relative;min-height:52px}
+    .bottom-item svg{width:22px;height:22px}
+    .bottom-item.active{color:var(--green-dark);background:var(--green-soft)}
+    .bottom-item .nav-badge{position:absolute;top:2px;inset-inline-end:calc(50% - 24px);margin:0}
+    .toast{bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-finger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1 6"/><path d="M9 14c0 3-.3 5-1 7"/><path d="M6.5 10.5A7 7 0 0 1 19 13c0 2-.2 4-.6 6"/><path d="M5 13c0 2.5-.2 4.5-.7 6.5"/><path d="M12 5a8 8 0 0 1 8 8"/><path d="M4 9a8 8 0 0 1 3.5-3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c1.5.7 2.4 2.2 2.8 4.6"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4L8 20H4v-4z"/><path d="M12.5 7.5l4 4"/></symbol>
+    <symbol id="i-rest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+    <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><svg><use href="#i-finger"/></svg></div>
+      <div><h1>حضور الجيم</h1><span class="tag">بيانات تجريبية</span></div>
+    </div>
+    <nav aria-label="أقسام الصفحة">
+      <div class="nav-group">
+        <div class="nav-group-title">المتابعة</div>
+        <button class="nav-item" data-view="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
+        <button class="nav-item" data-view="daily"><svg><use href="#i-cal"/></svg>الحضور اليومي</button>
+        <button class="nav-item" data-view="now"><svg><use href="#i-clock"/></svg>الموجودين دلوقتي<span class="nav-badge" id="now-badge" hidden>0</span></button>
+        <button class="nav-item" data-view="alerts"><svg><use href="#i-alert"/></svg>التنبيهات<span class="nav-badge alert" id="alerts-badge" hidden>0</span></button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">الموظفين والتقارير</div>
+        <button class="nav-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
+        <button class="nav-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
+        <button class="nav-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
+        <button class="nav-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">الإدارة</div>
+        <button class="nav-item" data-view="manual"><svg><use href="#i-edit"/></svg>تعديل بصمة ناقصة</button>
+        <button class="nav-item" data-view="rest"><svg><use href="#i-rest"/></svg>أيام الراحة والإجازات</button>
+        <button class="nav-item" data-view="settings"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+      </div>
+    </nav>
+    <div class="side-foot" id="side-status"></div>
+  </aside>
+
+  <main>
+    <div class="mobile-brand">
+      <div class="brand-mark"><svg><use href="#i-finger"/></svg></div>
+      <div><h1>حضور الجيم</h1><span class="tag">بيانات تجريبية</span></div>
+      <div class="meta" id="mobile-meta"></div>
+    </div>
+
+    <div class="topbar">
+      <div>
+        <h2 id="view-title">الرئيسية</h2>
+        <div class="sub" id="view-sub"></div>
+      </div>
+      <div class="top-meta" id="header-meta"></div>
+    </div>
+
+    <div class="sample-banner"><strong>معاينة تجريبية</strong> — أسماء الموظفين العشرة حقيقية، ومواعيد الحضور والانصراف Sample عشان تشوف كل قسم شغال إزاي من البيت.</div>
+
+    <form class="toolbar" id="toolbar">
+      <label>التاريخ<input type="date" id="date-input"></label>
+      <label>ابحث بالاسم<input type="search" id="search-input" dir="auto" placeholder="اسم الموظف"></label>
+      <button type="submit" class="btn">عرض</button>
+      <button type="button" class="btn secondary" id="today-btn">النهاردة</button>
+    </form>
+    <p class="refresh-note" id="refresh-note"></p>
+
+    <!-- الرئيسية -->
+    <section class="view" id="view-home">
+      <div class="cards" id="cards"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h3>الموجودين في الجيم دلوقتي</h3>
+            <button class="btn secondary small hide-mobile" data-view="now">عرض الكل</button></div>
+          <div id="home-now"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>أهم التنبيهات</h3>
+            <button class="btn secondary small hide-mobile" data-view="alerts">كل التنبيهات</button></div>
+          <div id="home-alerts"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3 id="home-daily-title">حضور اليوم</h3>
+          <button class="btn secondary small hide-mobile" data-view="daily">الحضور اليومي كامل</button></div>
+        <table>
+          <thead><tr><th>الاسم</th><th>الحضور</th><th>الانصراف</th><th>ساعات الشغل</th><th>الحالة</th></tr></thead>
+          <tbody id="home-daily-body"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3 id="home-month-title">ملخص الشهر</h3>
+          <button class="btn secondary small hide-mobile" data-view="monthly">التفاصيل</button></div>
+        <div id="home-month"></div>
+      </div>
+    </section>
+
+    <!-- الحضور اليومي -->
+    <section class="view" id="view-daily" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3 id="daily-title">حضور اليوم</h3>
+          <button class="btn secondary small" id="dl-day">تنزيل Excel لليوم</button></div>
+        <table>
+          <thead><tr><th>الاسم</th><th>الحضور</th><th>الانصراف</th><th>ساعات الشغل</th><th>النقص</th><th>الزيادة</th><th>الحالة</th></tr></thead>
+          <tbody id="daily-body"></tbody>
+        </table>
+        <p class="note" id="daily-note"></p>
+      </div>
+    </section>
+
+    <!-- الموجودين دلوقتي -->
+    <section class="view" id="view-now" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>لسه في الشيفت دلوقتي</h3><span class="hint" id="now-hint"></span></div>
+        <div id="now-list"></div>
+        <p class="note">الوقت اللي عدى بيتحسب من بصمة الحضور لحد دلوقتي، والشريط بيوريك قرب قد إيه من شيفت الـ8 ساعات. الشيفت الليلي اللي بدأ بالليل يفضل ظاهر هنا حتى بعد نص الليل.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>اللي لسه هيبدأوا النهاردة</h3></div>
+        <div id="next-list"></div>
+      </div>
+    </section>
+
+    <!-- الموظفين -->
+    <section class="view" id="view-employees" hidden>
+      <div class="emp-grid" id="employees-grid"></div>
+      <p class="note">دوس على «فتح الملف» عند أي موظف عشان تشوف تاريخه كله في الشهر المختار يوم بيوم.</p>
+    </section>
+
+    <!-- ملف موظف -->
+    <section class="view" id="view-profile" hidden>
+      <div id="profile-content"></div>
+    </section>
+
+    <!-- ملخص الشهر -->
+    <section class="view" id="view-monthly" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3 id="monthly-title">ملخص الشهر</h3>
+          <button class="btn secondary small" id="dl-month">تنزيل Excel للشهر</button></div>
+        <table>
+          <thead><tr><th>الاسم</th><th>أيام الحضور</th><th>أيام الغياب</th><th>إجمالي الشغل</th><th>إجمالي النقص</th><th>إجمالي الزيادة</th><th>بصمة انصراف ناقصة</th></tr></thead>
+          <tbody id="monthly-body"></tbody>
+        </table>
+        <p class="note">أيام الغياب ما بتشملش يوم الراحة الأسبوعي ولا الإجازات المسجلة، والشيفت الليلي بيتحسب على يوم الحضور فما بيزودش يوم حضور جديد. النقص بيتحسب بعد فترة السماح من الإعدادات.</p>
+      </div>
+    </section>
+
+    <!-- آخر البصمات -->
+    <section class="view" id="view-recent" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>أحدث البصمات — آخر 100 بصمة</h3></div>
+        <table>
+          <thead><tr><th>الاسم</th><th>التاريخ</th><th>الوقت</th><th>النوع</th><th>يتحسب على يوم</th><th>ملحوظة</th></tr></thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+        <p class="note">بصمة الانصراف اللي بعد نص الليل تاريخها بيبقى تاني يوم، لكن عمود «يتحسب على يوم» بيوريك يوم الحضور اللي الشيفت اتحسب عليه. البصمة المكررة اللي اتجاهلت والبصمة اليدوية بيبانوا بعلامة جنبهم.</p>
+      </div>
+    </section>
+
+    <!-- تعديل بصمة ناقصة -->
+    <section class="view" id="view-manual" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>بصمات ناقصة محتاجة تعديل</h3><span class="hint">آخر 30 يوم</span></div>
+        <div id="missing-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>إضافة بصمة يدويًا</h3></div>
+        <form class="form-grid" id="manual-form">
+          <label>الموظف<select id="m-emp" required></select></label>
+          <label>النوع
+            <select id="m-type"><option value="حضور">حضور</option><option value="انصراف">انصراف</option></select>
+          </label>
+          <label>التاريخ<input type="date" id="m-date" required></label>
+          <label>الوقت<input type="time" id="m-time" required></label>
+          <label class="wide">ملحوظة<input type="text" id="m-note" placeholder="مثال: نسي يبصم انصراف"></label>
+          <label>&nbsp;<button type="submit" class="btn">إضافة البصمة</button></label>
+        </form>
+        <p class="note">لو الانصراف بعد نص الليل اختار تاريخ تاني يوم، والشيفت هيتحسب كله على يوم الحضور. البصمة اليدوية بتظهر على طول في الحضور اليومي وملخص الشهر وآخر البصمات.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>البصمات اليدوية المضافة</h3></div>
+        <div id="manual-list"></div>
+      </div>
+    </section>
+
+    <!-- أيام الراحة والإجازات -->
+    <section class="view" id="view-rest" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>يوم الراحة الأسبوعي لكل موظف</h3></div>
+        <div id="rest-list"></div>
+        <p class="note">يوم الراحة ما بيتحسبش غياب في ملخص الشهر، ولو الموظف اشتغل فيه بيظهر «شغل في يوم راحة» وساعاته بتتحسب عادي.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>الإجازات</h3></div>
+        <form class="form-grid" id="holiday-form">
+          <label>تاريخ الإجازة<input type="date" id="h-date" required></label>
+          <label class="wide">اسم الإجازة<input type="text" id="h-name" placeholder="مثال: إجازة رسمية" required></label>
+          <label>&nbsp;<button type="submit" class="btn">إضافة إجازة</button></label>
+        </form>
+        <div id="holiday-list" style="margin-top:10px"></div>
+        <p class="note">أيام الإجازة ما بتتحسبش غياب على أي موظف. جرّب تمسح إجازة أو تضيف واحدة وبص على أيام الغياب في ملخص الشهر.</p>
+      </div>
+    </section>
+
+    <!-- حساب الفلوس -->
+    <section class="view" id="view-money" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3 id="money-title">حساب الفلوس</h3></div>
+        <div class="inline-fields" style="margin-bottom:14px">
+          <label>سعر الساعة (جنيه)<input type="number" id="money-rate" value="50" min="0" step="1"></label>
+          <label>معامل ساعة الزيادة
+            <select id="money-mult">
+              <option value="1">زي العادية ×1</option>
+              <option value="1.25">×1.25</option>
+              <option value="1.5" selected>ساعة ونص ×1.5</option>
+              <option value="2">الضعف ×2</option>
+            </select>
+          </label>
+        </div>
+        <table>
+          <thead><tr><th>الاسم</th><th>ساعات النقص</th><th>الخصم</th><th>ساعات الزيادة</th><th>بدل الزيادة</th><th>الصافي</th></tr></thead>
+          <tbody id="money-body"></tbody>
+          <tfoot id="money-foot"></tfoot>
+        </table>
+        <p class="note">الحساب على نقص وزيادة الشهر المختار بعد فترة السماح. غيّر سعر الساعة أو المعامل وهتلاقي الأرقام بتتحدث على طول. دي أرقام تجريبية لحد ما نثبت سعر الساعة الحقيقي.</p>
+      </div>
+    </section>
+
+    <!-- التنبيهات -->
+    <section class="view" id="view-alerts" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3 id="alerts-title">تنبيهات اليوم</h3></div>
+        <div id="alerts-list"></div>
+        <p class="note">التنبيهات بتتجدد مع كل تحديث: بصمة انصراف ناقصة، حد عدى 8 ساعات ولسه في الشيفت، غياب، أو شيفت ليلي اتحسب على يوم الحضور.</p>
+      </div>
+    </section>
+
+    <!-- الإعدادات -->
+    <section class="view" id="view-settings" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3>حساب الشيفت</h3></div>
+        <div class="setting-row">
+          <div class="grow"><h4>مدة الشيفت</h4>
+            <p>الشيفت 8 ساعات مهما كان معاد بدايته، والانصراف بعد نص الليل بيتحسب على يوم الحضور. أقصى مدة لربط الانصراف بالحضور 16 ساعة عشان حضور اليوم اللي بعده ما يتحسبش انصراف بالغلط.</p></div>
+          <span class="badge green">8 ساعات</span>
+        </div>
+        <div class="setting-row">
+          <div class="grow"><h4>فترة السماح</h4>
+            <p>أول دقائق من النقص ما بتتحسبش. جرّب تغيرها وبص على النقص في الحضور اليومي وملخص الشهر وحساب الفلوس.</p></div>
+          <div class="inline-fields"><label>دقيقة<input type="number" id="grace-input" value="10" min="0" max="60" step="1"></label></div>
+        </div>
+        <div class="setting-row">
+          <div class="grow"><h4>تجاهل البصمة المكررة</h4>
+            <p>لو الموظف بصم مرتين ورا بعض بالغلط، البصمة التانية بتتتجاهل في الحساب وبتظهر بعلامة «مكررة» في آخر البصمات.</p></div>
+          <div class="inline-fields">
+            <label>خلال (دقيقة)<input type="number" id="dup-minutes" value="5" min="1" max="30" step="1"></label>
+            <button type="button" class="switch on" id="dup-switch" role="switch" aria-checked="true" aria-label="تجاهل البصمة المكررة"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>الحماية والوصول</h3></div>
+        <div class="setting-row">
+          <div class="grow"><h4>باسورد للصفحة</h4>
+            <p>عشان مش أي حد على واي فاي الجيم يفتح صفحة الحضور. في الـSample الباسورد بيتصفر مع تحديث الصفحة.</p></div>
+          <div class="inline-fields">
+            <label>الباسورد<input type="password" id="pw-input" placeholder="٤ حروف على الأقل" autocomplete="new-password"></label>
+            <button type="button" class="switch" id="pw-switch" role="switch" aria-checked="false" aria-label="تفعيل باسورد الصفحة"></button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="grow"><h4>قفل الصفحة دلوقتي</h4>
+            <p>جرّب شكل شاشة القفل بعد ما تفعّل الباسورد وتكتبه.</p></div>
+          <button type="button" class="btn secondary" id="lock-btn">قفل الصفحة</button>
+        </div>
+        <div class="setting-row">
+          <div class="grow"><h4>الفتح من البيت</h4>
+            <p id="home-status">الصفحة بتتفتح دلوقتي من شبكة الجيم بس. الفتح من البيت في النسخة الحقيقية هيحتاج Tailscale على لاب الجيم وتليفونك.</p></div>
+          <button type="button" class="switch" id="home-switch" role="switch" aria-checked="false" aria-label="الفتح من البيت"></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>النسخة الاحتياطية</h3></div>
+        <div class="setting-row">
+          <div class="grow"><h4>نسخة احتياطية تلقائية</h4>
+            <p id="backup-status"></p></div>
+          <div class="inline-fields">
+            <label>التكرار
+              <select id="backup-freq"><option value="يوميًا">يوميًا</option><option value="أسبوعيًا">أسبوعيًا</option></select>
+            </label>
+            <button type="button" class="switch on" id="backup-switch" role="switch" aria-checked="true" aria-label="نسخة احتياطية تلقائية"></button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="grow"><h4>تنزيل نسخة احتياطية دلوقتي</h4>
+            <p>ملف فيه كل البصمات التجريبية والإعدادات الحالية.</p></div>
+          <button type="button" class="btn secondary" id="backup-now">تنزيل النسخة</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="أقسام الصفحة">
+  <button class="bottom-item" data-view="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
+  <button class="bottom-item" data-view="daily"><svg><use href="#i-cal"/></svg>الحضور</button>
+  <button class="bottom-item" data-view="now"><svg><use href="#i-clock"/></svg>دلوقتي<span class="nav-badge" id="bottom-now-badge" hidden>0</span></button>
+  <button class="bottom-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
+  <button class="bottom-item" id="more-btn"><svg><use href="#i-grid"/></svg>المزيد</button>
+</nav>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-label="كل الأقسام">
+    <h3>كل الأقسام</h3>
+    <div class="sheet-grid">
+      <button class="sheet-item" data-view="home"><svg><use href="#i-home"/></svg>الرئيسية</button>
+      <button class="sheet-item" data-view="daily"><svg><use href="#i-cal"/></svg>الحضور اليومي</button>
+      <button class="sheet-item" data-view="now"><svg><use href="#i-clock"/></svg>الموجودين دلوقتي</button>
+      <button class="sheet-item" data-view="alerts"><svg><use href="#i-alert"/></svg>التنبيهات</button>
+      <button class="sheet-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
+      <button class="sheet-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
+      <button class="sheet-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
+      <button class="sheet-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
+      <button class="sheet-item" data-view="manual"><svg><use href="#i-edit"/></svg>تعديل بصمة</button>
+      <button class="sheet-item" data-view="rest"><svg><use href="#i-rest"/></svg>الراحة والإجازات</button>
+      <button class="sheet-item" data-view="settings"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+    </div>
+    <button class="btn secondary" id="sheet-close" style="width:100%;margin-top:14px">إغلاق</button>
+  </div>
+</div>
+
+<div class="overlay" id="lock" hidden>
+  <div class="lock-card" role="dialog" aria-label="صفحة مقفولة">
+    <div class="brand-mark"><svg><use href="#i-finger"/></svg></div>
+    <h3>حضور الجيم</h3>
+    <p>الصفحة مقفولة بالباسورد. اكتبه عشان تكمل.</p>
+    <input type="password" id="lock-pw" placeholder="الباسورد" autocomplete="current-password">
+    <div class="lock-error" id="lock-error"></div>
+    <button class="btn" id="unlock-btn">فتح الصفحة</button>
+    <button class="btn secondary" id="lock-reset" style="margin-top:10px">نسيت الباسورد؟ تصفير التجربة</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var SHIFT_HOURS = 8;
+  var MAX_SHIFT_HOURS = 16;
+  var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+  var SET = {
+    grace: 10, dupIgnore: true, dupMinutes: 5,
+    pwEnabled: false, pw: "",
+    backup: true, backupFreq: "يوميًا", lastBackup: null,
+    homeAccess: false
+  };
+
+  /* ---------- بيانات تجريبية ----------
+     نفس الـ10 موظفين اللي على جهاز البصمة. البصمات بتتولد بشكل ثابت
+     (seeded) لآخر 90 يوم: شيفتات صباحي وبعد الضهر وليلي بيعدي نص
+     الليل، وأيام راحة وإجازات، وبصمات مكررة وناقصة أحيانًا. */
+  var EMPLOYEES = [
+    { name:"Mohamed",          start:7.00,  hours:8.20, present:0.97, rest:5 },
+    { name:"Hassan",           start:18.00, hours:8.10, present:0.96, rest:0 },
+    { name:"Ammar.Yasser",     start:12.00, hours:8.05, present:0.97, rest:5 },
+    { name:"Malak.Ehab",       start:7.50,  hours:8.40, present:0.98, rest:6 },
+    { name:"Abdelrahman.Atta", start:16.00, hours:8.20, present:0.96, rest:2 },
+    { name:"Magdy.Ehab",       start:6.75,  hours:7.80, present:0.97, rest:5 },
+    { name:"Jana",             start:10.00, hours:8.00, present:0.96, rest:6 },
+    { name:"Ahmed",            start:20.00, hours:8.00, present:0.97, rest:3 },
+    { name:"Karim",            start:14.65, hours:8.10, present:0.98, rest:5 },
+    { name:"Ali",              start:21.00, hours:8.30, present:0.96, rest:4 }
+  ];
+  function empByName(name){
+    for (var i=0;i<EMPLOYEES.length;i++) if (EMPLOYEES[i].name===name) return EMPLOYEES[i];
+    return null;
+  }
+  function seedRand(seed){
+    var s = (seed * 2654435761) >>> 0;
+    return function(){
+      s = (s + 0x6D2B79F5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function dayKey(d){ return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function atTime(day, decimalHours){
+    var d = new Date(day.getFullYear(), day.getMonth(), day.getDate());
+    d.setMinutes(Math.round(decimalHours * 60));
+    return d;
+  }
+  var today = new Date(); today.setHours(0,0,0,0);
+  var firstSampleDay = new Date(today); firstSampleDay.setDate(firstSampleDay.getDate() - 89);
+  SET.lastBackup = atTime(today, 6);
+
+  var HOLIDAYS = [-18, -47].map(function(off){
+    var d = new Date(today); d.setDate(d.getDate() + off);
+    return { date:d, name:"إجازة رسمية — تجريبية" };
+  });
+  function holidayOn(day){
+    for (var i=0;i<HOLIDAYS.length;i++)
+      if (dayKey(HOLIDAYS[i].date) === dayKey(day)) return HOLIDAYS[i];
+    return null;
+  }
+
+  var uid = 0;
+  var PUNCHES = []; // {id, name, dt, manual, note, ignored, type, shiftDate}
+  function addPunch(name, dt, manual, note){
+    var p = { id:++uid, name:name, dt:dt, manual:!!manual, note:note||"",
+              ignored:false, type:"بصمة", shiftDate:dt };
+    PUNCHES.push(p);
+    return p;
+  }
+  for (var back = 89; back >= 0; back--){
+    var day = new Date(today); day.setDate(day.getDate() - back);
+    var isHoliday = !!holidayOn(day);
+    EMPLOYEES.forEach(function(emp, i){
+      var rnd = seedRand(day.getFullYear()*10000 + (day.getMonth()+1)*100 + day.getDate()*7 + i*131);
+      if (back === 0){
+        var plan = {
+          "Mohamed":[7.02,15.20], "Hassan":[18.00,26.05], "Ammar.Yasser":[12.05,20.12],
+          "Malak.Ehab":[7.48,15.88], "Abdelrahman.Atta":[16.00,24.20],
+          "Magdy.Ehab":[6.75,14.55], "Jana":[10.03,18.05], "Ahmed":[20.00,28.00],
+          "Karim":[14.65,22.75], "Ali":[21.00,29.30]
+        }[emp.name];
+        if (plan) plan.forEach(function(h){ addPunch(emp.name, atTime(day,h)); });
+        return;
+      }
+      var chance = isHoliday ? 0.10 : (day.getDay() === emp.rest ? 0.12 : emp.present);
+      if (rnd() > chance) return;
+      var start = emp.start + (rnd() - 0.5) * 0.7;
+      addPunch(emp.name, atTime(day, start));
+      if (rnd() < 0.15) /* بصمة مكررة بعد الحضور بدقائق */
+        addPunch(emp.name, atTime(day, start + (2 + rnd()*2)/60));
+      if (rnd() < 0.02) return; /* بصمة انصراف ناقصة */
+      if (rnd() < 0.20)
+        addPunch(emp.name, atTime(day, start + emp.hours/2 + (rnd()-0.5)));
+      var dur = emp.hours + (rnd() - 0.5) * 1.1;
+      addPunch(emp.name, atTime(day, start + dur));
+      if (rnd() < 0.10) /* بصمة مكررة بعد الانصراف بدقائق */
+        addPunch(emp.name, atTime(day, start + dur + (2 + rnd()*2)/60));
+    });
+  }
+  PUNCHES.sort(function(a,b){ return a.dt - b.dt; });
+
+  /* ---------- التنسيق ---------- */
+  function fmtTime(dt){
+    if (!dt) return "—";
+    var h = dt.getHours(), m = dt.getMinutes();
+    var ap = h >= 12 ? "م" : "ص";
+    h = h % 12; if (h === 0) h = 12;
+    return h + ":" + (m < 10 ? "0" : "") + m + " " + ap;
+  }
+  function fmtHours(hours){
+    if (hours === null || hours === undefined) return "—";
+    var mins = Math.round(Math.abs(hours) * 60);
+    return (hours < 0 ? "-" : "") + Math.floor(mins/60) + ":" + ("0" + (mins % 60)).slice(-2);
+  }
+  function fmtDateLong(d){
+    return d.toLocaleDateString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  }
+  function fmtDateShort(d){
+    return d.toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"short",year:"numeric"});
+  }
+  function fmtMoney(v){
+    return Math.round(v).toLocaleString("ar-EG-u-nu-latn") + " ج.م";
+  }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+  }
+  function initials(name){
+    var parts = name.split(/[.\s]+/).filter(Boolean);
+    return (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  }
+
+  /* ---------- ربط البصمات بالشيفتات ----------
+     الحساب بالشيفت مش بتاريخ اليوم: أول بصمة حضور، وآخر بصمة بعدها
+     في حدود أقصى مدة للشيفت انصراف، حتى لو بعد نص الليل. البصمة
+     المكررة خلال دقائق من اللي قبلها بتتتجاهل حسب الإعدادات. */
+  var SHIFTS = [];
+  function buildShifts(){
+    var shifts = [];
+    EMPLOYEES.forEach(function(emp){
+      var mine = PUNCHES.filter(function(p){ return p.name === emp.name; })
+        .sort(function(a,b){ return a.dt - b.dt; });
+      var kept = [];
+      mine.forEach(function(p){
+        p.ignored = false; p.duplicateOf = null;
+        var last = kept[kept.length - 1];
+        if (SET.dupIgnore && !p.manual && last &&
+            (p.dt - last.dt) / 60000 <= SET.dupMinutes){
+          p.ignored = true; p.duplicateOf = last; p.type = "مكررة";
+        } else kept.push(p);
+      });
+      var i = 0;
+      while (i < kept.length){
+        var checkIn = kept[i].dt;
+        var group = [kept[i]];
+        var j = i + 1;
+        while (j < kept.length &&
+               (kept[j].dt - checkIn) / 3600000 <= MAX_SHIFT_HOURS){
+          group.push(kept[j]); j++;
+        }
+        var checkOut = group.length > 1 ? group[group.length-1].dt : null;
+        group.forEach(function(p, idx){
+          p.shiftDate = checkIn;
+          p.type = idx === 0 ? "حضور"
+            : idx === group.length - 1 ? "انصراف" : "بصمة";
+        });
+        shifts.push({ name:emp.name, checkIn:checkIn, checkOut:checkOut,
+          punches:group,
+          worked: checkOut ? (checkOut - checkIn) / 3600000 : null });
+        i = j;
+      }
+      mine.forEach(function(p){
+        if (p.ignored && p.duplicateOf) p.shiftDate = p.duplicateOf.shiftDate;
+      });
+    });
+    return shifts;
+  }
+  function rebuild(){ SHIFTS = buildShifts(); }
+  rebuild();
+
+  function shortageOf(worked){
+    if (worked === null) return null;
+    return Math.max(0, SHIFT_HOURS - worked - SET.grace/60);
+  }
+  function overtimeOf(worked){
+    if (worked === null) return null;
+    return Math.max(0, worked - SHIFT_HOURS);
+  }
+  function fmtCheckOut(checkIn, checkOut){
+    if (!checkOut) return "—";
+    return fmtTime(checkOut) +
+      (dayKey(checkOut) !== dayKey(checkIn) ? " (تاني يوم)" : "");
+  }
+  function shiftStartingOn(name, day){
+    for (var i=0;i<SHIFTS.length;i++)
+      if (SHIFTS[i].name === name && dayKey(SHIFTS[i].checkIn) === dayKey(day))
+        return SHIFTS[i];
+    return null;
+  }
+  function daySummary(selected){
+    var isToday = dayKey(selected) === dayKey(today);
+    var isPast = selected < today;
+    var holiday = holidayOn(selected);
+    var now = new Date();
+    return EMPLOYEES.map(function(emp){
+      var shift = shiftStartingOn(emp.name, selected);
+      var checkIn = shift ? shift.checkIn : null;
+      var checkOut = shift ? shift.checkOut : null;
+      /* شيفت النهاردة اللي لسه ما بدأش أو لسه شغال: ما نعرضش انصراف
+         أو ساعات من المستقبل. الشغال ساعاتُه لحد دلوقتي بس، والنقص
+         والزيادة بيتحسبوا بعد الانصراف. */
+      var started = !!shift && checkIn <= now;
+      var finished = !!shift && !!checkOut && checkOut <= now;
+      var worked = finished ? shift.worked
+        : started ? (now - checkIn) / 3600000 : null;
+      var onRest = selected.getDay() === emp.rest;
+      var stillOpen = shift && !checkOut &&
+        (now - checkIn) / 3600000 <= MAX_SHIFT_HOURS;
+      var status = !shift
+          ? (holiday ? "Holiday" : onRest ? "Rest" : isPast ? "Absent" : "Not Yet")
+        : !started ? "Not Started"
+        : !checkOut ? (stillOpen ? "In Shift" : "Missing Check-Out")
+        : finished ? (isToday ? "Finished" : "Present")
+        : "In Shift";
+      return { name:emp.name, emp:emp, shift:shift, checkIn:checkIn,
+        checkOut:checkOut, outShown: finished ? checkOut : null,
+        started:started, finished:finished,
+        worked:worked, onRest:onRest, holiday:holiday,
+        shortage: finished ? shortageOf(shift.worked) : null,
+        overtime: finished ? overtimeOf(shift.worked) : null,
+        status:status };
+    }).sort(function(a,b){ return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+  }
+  function monthElapsed(selected){
+    var y = selected.getFullYear(), m = selected.getMonth();
+    if (y === today.getFullYear() && m === today.getMonth()) return today.getDate();
+    if (selected < new Date(today.getFullYear(), today.getMonth(), 1))
+      return new Date(y, m+1, 0).getDate();
+    return 0;
+  }
+  function monthSummary(selected){
+    var y = selected.getFullYear(), m = selected.getMonth();
+    var elapsed = monthElapsed(selected);
+    var now = new Date();
+    return EMPLOYEES.map(function(emp){
+      var presentDays = {}, scheduledDays = {};
+      var worked = 0, shortage = 0, overtime = 0, missing = 0;
+      SHIFTS.forEach(function(s){
+        if (s.name !== emp.name) return;
+        if (s.checkIn.getFullYear() !== y || s.checkIn.getMonth() !== m) return;
+        if (s.checkIn > now){ /* شيفت النهاردة لسه ما بدأش */
+          scheduledDays[dayKey(s.checkIn)] = true;
+          return;
+        }
+        presentDays[dayKey(s.checkIn)] = true;
+        if (s.checkOut && s.checkOut <= now){
+          worked += s.worked;
+          shortage += shortageOf(s.worked);
+          overtime += overtimeOf(s.worked);
+        } else if (s.checkOut){
+          worked += (now - s.checkIn) / 3600000; /* لسه في الشيفت */
+        } else if ((now - s.checkIn) / 3600000 > MAX_SHIFT_HOURS) missing++;
+      });
+      var absent = 0;
+      for (var d = 1; d <= elapsed; d++){
+        var day = new Date(y, m, d);
+        if (presentDays[dayKey(day)] || scheduledDays[dayKey(day)]) continue;
+        if (holidayOn(day) || day.getDay() === emp.rest) continue;
+        absent++;
+      }
+      return { name:emp.name, emp:emp,
+        present:Object.keys(presentDays).length, absent:absent,
+        worked:worked, shortage:shortage, overtime:overtime, missing:missing };
+    }).sort(function(a,b){ return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+  }
+  function inShiftNow(){
+    var now = new Date();
+    return SHIFTS.filter(function(s){
+      return s.checkIn <= now && (!s.checkOut || s.checkOut > now) &&
+        (now - s.checkIn) / 3600000 <= MAX_SHIFT_HOURS;
+    }).sort(function(a,b){ return a.checkIn - b.checkIn; });
+  }
+  function alertsFor(selected){
+    var list = [];
+    var now = new Date();
+    daySummary(selected).forEach(function(r){
+      if (r.status === "Missing Check-Out")
+        list.push({level:"danger", text:r.name + ": ناقص بصمة انصراف من يوم " + fmtDateShort(r.checkIn) + " — عدّلها من قسم «تعديل بصمة ناقصة»"});
+      else if (r.status === "Absent")
+        list.push({level:"danger", text:r.name + ": غايب النهاردة ومش يوم راحته"});
+      else if (r.status === "Not Yet")
+        list.push({level:"warn", text:r.name + ": لسه ما بصمش حضور"});
+      if (r.status === "In Shift" && r.checkIn){
+        var elapsedH = (now - r.checkIn) / 3600000;
+        if (elapsedH > SHIFT_HOURS)
+          list.push({level:"warn", text:r.name + ": عدى " + fmtHours(elapsedH) + " ساعة في الشيفت ولسه ما بصمش انصراف"});
+      }
+      if (r.finished && dayKey(r.checkOut) !== dayKey(r.checkIn))
+        list.push({level:"info", text:r.name + ": شيفت ليلي من " + fmtTime(r.checkIn) +
+          " لحد " + fmtCheckOut(r.checkIn, r.checkOut) + "، واتحسب كله على يوم الحضور"});
+      if (r.started && (r.onRest || r.holiday))
+        list.push({level:"info", text:r.name + ": اشتغل في " + (r.holiday ? "يوم إجازة" : "يوم راحته") + " وساعاته اتحسبت عادي"});
+    });
+    var dupCount = PUNCHES.filter(function(p){
+      return p.ignored && dayKey(p.dt) === dayKey(selected);
+    }).length;
+    if (dupCount)
+      list.push({level:"info", text:"اتجاهلت " + dupCount + " بصمة مكررة في اليوم ده حسب إعدادات التجاهل"});
+    var order = {danger:0, warn:1, info:2};
+    return list.sort(function(a,b){ return order[a.level] - order[b.level]; });
+  }
+
+  /* ---------- العرض ---------- */
+  var STATUS_AR = {
+    "Absent":"غايب", "Not Yet":"لسه ما بصمش", "In Shift":"لسه في الشيفت",
+    "Finished":"خلّص", "Present":"حاضر", "Missing Check-Out":"ناقص بصمة انصراف",
+    "Not Started":"لسه ما بدأش", "Rest":"يوم راحة", "Holiday":"إجازة"
+  };
+  var VIEWS = {
+    home:      ["الرئيسية", "نظرة سريعة على اليوم والشهر — وكل قسم له صفحته من المنيو"],
+    daily:     ["الحضور اليومي", "الحضور والانصراف والنقص والزيادة على شيفت 8 ساعات"],
+    now:       ["الموجودين دلوقتي", "مين لسه في الشيفت وبقاله قد إيه"],
+    alerts:    ["التنبيهات", "اللي محتاج انتباهك في اليوم المختار"],
+    employees: ["الموظفين", "دوس على أي موظف عشان تفتح ملفه في الشهر"],
+    profile:   ["ملف الموظف", "تاريخ الحضور يوم بيوم في الشهر المختار"],
+    monthly:   ["ملخص الشهر", "أيام الحضور والغياب وإجمالي الساعات لكل موظف"],
+    recent:    ["آخر البصمات", "أحدث 100 بصمة وصلت من الجهاز"],
+    manual:    ["تعديل بصمة ناقصة", "ضيف حضور أو انصراف يدويًا لو حد نسي يبصم"],
+    rest:      ["أيام الراحة والإجازات", "عشان الغياب ما يتحسبش في يوم الراحة"],
+    money:     ["حساب الفلوس", "قيمة النقص والزيادة بالجنيه في الشهر المختار"],
+    settings:  ["الإعدادات", "فترة السماح، البصمة المكررة، الباسورد، النسخة الاحتياطية، والفتح من البيت"]
+  };
+  var selected = new Date(today);
+  var query = "";
+  var currentView = "home";
+  var currentEmployee = null;
+  var missingCache = [];
+
+  function isoDate(d){
+    return d.getFullYear() + "-" + ("0"+(d.getMonth()+1)).slice(-2) + "-" + ("0"+d.getDate()).slice(-2);
+  }
+  var dateInput = document.getElementById("date-input");
+  var searchInput = document.getElementById("search-input");
+  dateInput.value = isoDate(selected);
+  dateInput.min = isoDate(firstSampleDay);
+  dateInput.max = isoDate(today);
+  document.getElementById("m-date").value = isoDate(today);
+  document.getElementById("h-date").value = isoDate(today);
+  document.getElementById("m-emp").innerHTML = EMPLOYEES.map(function(e){
+    return '<option value="' + esc(e.name) + '">' + esc(e.name) + "</option>";
+  }).join("");
+
+  function badge(status){
+    var cls = {"Absent":"red","Not Yet":"orange","In Shift":"green","Finished":"blue",
+               "Present":"blue","Missing Check-Out":"orange","Not Started":"orange","Rest":"","Holiday":""}[status] || "";
+    return '<span class="badge ' + cls + '">' + STATUS_AR[status] + "</span>";
+  }
+  function matches(name){ return !query || name.toLowerCase().indexOf(query) !== -1; }
+  function nameBtn(name){
+    return '<button type="button" class="name-link" data-profile="' + esc(name) + '">' + esc(name) + "</button>";
+  }
+  function personCell(name, sub){
+    return '<div class="person"><div class="avatar">' + initials(name) + '</div>' +
+      '<div class="who"><b>' + esc(name) + "</b><span>" + esc(sub || "") + "</span></div></div>";
+  }
+  function statCard(label, value, cls, foot, icon){
+    return '<div class="stat"><div class="row"><span class="label">' + label + '</span>' +
+      '<span class="icon"><svg><use href="#' + icon + '"/></svg></span></div>' +
+      '<div class="value ' + cls + '">' + value + "</div>" +
+      (foot ? '<div class="foot">' + foot + "</div>" : "") + "</div>";
+  }
+  function nowRow(s){
+    var now = new Date();
+    var elapsedH = (now - s.checkIn) / 3600000;
+    var pct = Math.min(100, elapsedH / SHIFT_HOURS * 100);
+    var over = elapsedH > SHIFT_HOURS;
+    var remain = over
+      ? "زيادة " + fmtHours(elapsedH - SHIFT_HOURS) + " ساعة عن الشيفت"
+      : "فاضل " + fmtHours(SHIFT_HOURS - elapsedH) + " ساعة على إتمام الشيفت";
+    return '<div class="now-row"><div class="grow">' +
+      personCell(s.name, "حضور " + fmtTime(s.checkIn) + " · " + remain) +
+      '<div class="progress"><i class="' + (over ? "over-bar" : "") + '" style="width:' + pct.toFixed(0) + '%"></i></div></div>' +
+      '<div class="elapsed ' + (over ? "red" : "green") + '">' + fmtHours(elapsedH) + "</div></div>";
+  }
+  function alertItem(a){
+    return '<div class="alert-item"><span class="alert-dot ' + a.level + '"></span><div>' +
+      esc(a.text) + "</div></div>";
+  }
+  function dailyRow(r, full){
+    var row = "<tr>" +
+      '<td class="name" data-label="">' + nameBtn(r.name) + "</td>" +
+      '<td data-label="الحضور">' + fmtTime(r.checkIn) + "</td>" +
+      '<td data-label="الانصراف">' + fmtCheckOut(r.checkIn, r.outShown) + "</td>" +
+      '<td data-label="ساعات الشغل">' + fmtHours(r.worked) + "</td>";
+    if (full) row +=
+      '<td class="short" data-label="النقص">' + (r.shortage ? fmtHours(r.shortage) : "—") + "</td>" +
+      '<td class="over" data-label="الزيادة">' + (r.overtime ? fmtHours(r.overtime) : "—") + "</td>";
+    return row + '<td data-label="الحالة">' + badge(r.status) + "</td></tr>";
+  }
+
+  function render(){
+    var daily = daySummary(selected);
+    var monthly = monthSummary(selected);
+    var alerts = alertsFor(selected);
+    var nowList = inShiftNow();
+    var presentCount = daily.filter(function(r){ return r.started; }).length;
+    var absentCount = daily.filter(function(r){
+      return r.status === "Absent" || r.status === "Not Yet" || r.status === "Not Started";
+    }).length;
+    var restCount = daily.filter(function(r){
+      return r.status === "Rest" || r.status === "Holiday";
+    }).length;
+    var isSelectedToday = dayKey(selected) === dayKey(today);
+    var now = new Date();
+    var pastPunches = PUNCHES.filter(function(p){ return !p.ignored && p.dt <= now; });
+    var last = pastPunches[pastPunches.length - 1];
+    var monthName = selected.toLocaleDateString("ar-EG-u-nu-latn",{month:"long",year:"numeric"});
+
+    document.getElementById("header-meta").innerHTML =
+      "آخر تحديث: " + fmtTime(now) + "<br>الجهاز: متصل (تجريبي)";
+    document.getElementById("mobile-meta").innerHTML =
+      fmtTime(now) + "<br>الجهاز متصل";
+    document.getElementById("side-status").innerHTML =
+      '<span class="live-dot"></span>جهاز البصمة: متصل (تجريبي)<br>' +
+      "الشيفت 8 ساعات · الساعة 12 ساعة<br>تحديث تلقائي كل 15 ثانية";
+
+    var nowBadge = document.getElementById("now-badge");
+    var bottomBadge = document.getElementById("bottom-now-badge");
+    nowBadge.hidden = bottomBadge.hidden = nowList.length === 0;
+    nowBadge.textContent = bottomBadge.textContent = nowList.length;
+    var alertsBadge = document.getElementById("alerts-badge");
+    var urgent = alerts.filter(function(a){ return a.level !== "info"; }).length;
+    alertsBadge.hidden = urgent === 0;
+    alertsBadge.textContent = urgent;
+
+    /* الرئيسية */
+    document.getElementById("cards").innerHTML =
+      statCard(isSelectedToday ? "حاضر النهاردة" : "حاضر في اليوم ده", presentCount, "green",
+        "من " + EMPLOYEES.length + " موظف", "i-cal") +
+      statCard(isSelectedToday ? "لسه ما حضرش" : "غايب", absentCount, "red",
+        restCount ? restCount + " في راحة أو إجازة" : "مفيش حد في راحة", "i-users") +
+      statCard("موجودين دلوقتي", nowList.length, "blue",
+        nowList.length ? "لسه في الشيفت" : "مفيش حد في الشيفت حاليًا", "i-clock") +
+      '<div class="stat"><div class="row"><span class="label">آخر بصمة (تجريبية)</span>' +
+      '<span class="icon"><svg><use href="#i-finger"/></svg></span></div>' +
+      '<div class="value small">' + (last ? fmtTime(last.dt) : "—") + "</div>" +
+      '<div class="foot">' + (last ? "<bdi>" + esc(last.name) + "</bdi> · " + last.type + " · " + fmtDateShort(last.dt) : "") + "</div></div>";
+    document.getElementById("home-now").innerHTML = nowList.length
+      ? nowList.slice(0, 5).map(nowRow).join("")
+      : '<div class="empty">مفيش حد في الشيفت دلوقتي.</div>';
+    document.getElementById("home-alerts").innerHTML = alerts.length
+      ? alerts.slice(0, 5).map(alertItem).join("")
+      : '<div class="empty">مفيش تنبيهات في اليوم ده.</div>';
+    document.getElementById("home-daily-title").textContent = "حضور يوم " + fmtDateLong(selected);
+    var dailyView = daily.filter(function(r){ return matches(r.name); });
+    document.getElementById("home-daily-body").innerHTML = dailyView.length
+      ? dailyView.map(function(r){ return dailyRow(r, false); }).join("")
+      : '<tr><td colspan="5" class="empty">مفيش موظفين مطابقين لبحثك.</td></tr>';
+    var totWorked = 0, totShort = 0, totOver = 0, totPresent = 0, totAbsent = 0;
+    monthly.forEach(function(r){
+      totWorked += r.worked; totShort += r.shortage; totOver += r.overtime;
+      totPresent += r.present; totAbsent += r.absent;
+    });
+    document.getElementById("home-month-title").textContent = "ملخص الشهر — " + monthName;
+    document.getElementById("home-month").innerHTML =
+      '<div class="emp-stats" style="margin:0">' +
+      "<div><b>" + totPresent + "</b><span>يوم حضور للكل</span></div>" +
+      "<div><b>" + totAbsent + "</b><span>يوم غياب للكل</span></div>" +
+      "<div><b>" + fmtHours(totWorked) + "</b><span>إجمالي ساعات الشغل</span></div>" +
+      "<div><b>" + fmtHours(totShort) + " / " + fmtHours(totOver) + "</b><span>نقص / زيادة</span></div></div>";
+
+    /* الحضور اليومي */
+    document.getElementById("daily-title").textContent = "حضور يوم " + fmtDateLong(selected);
+    document.getElementById("daily-body").innerHTML = dailyView.length
+      ? dailyView.map(function(r){ return dailyRow(r, true); }).join("")
+      : '<tr><td colspan="7" class="empty">مفيش موظفين مطابقين لبحثك.</td></tr>';
+    document.getElementById("daily-note").textContent =
+      "النقص والزيادة بيتحسبوا على شيفت 8 ساعات مهما كان معاد البداية، والنقص بعد فترة سماح " +
+      SET.grace + " دقيقة من الإعدادات. شيفت النهاردة اللي لسه ما بدأش بيبان بمعاد حضوره من غير انصراف، واللي لسه في الشيفت ساعاتُه لحد دلوقتي. لو الانصراف بعد نص الليل بيظهر «تاني يوم» والشيفت كله يتحسب على يوم الحضور. دوس على اسم أي موظف عشان تفتح ملفه.";
+
+    /* الموجودين دلوقتي */
+    document.getElementById("now-hint").textContent =
+      nowList.length + " في الشيفت · الساعة دلوقتي " + fmtTime(now);
+    document.getElementById("now-list").innerHTML = nowList.length
+      ? nowList.map(nowRow).join("")
+      : '<div class="empty">مفيش حد في الشيفت دلوقتي.</div>';
+    var nextToday = SHIFTS.filter(function(s){
+      return dayKey(s.checkIn) === dayKey(today) && s.checkIn > now;
+    }).sort(function(a,b){ return a.checkIn - b.checkIn; });
+    document.getElementById("next-list").innerHTML = nextToday.length
+      ? nextToday.map(function(s){
+          return '<div class="list-row"><div class="grow">' +
+            personCell(s.name, "يوم راحته " + WEEKDAYS[empByName(s.name).rest]) +
+            '</div><span class="badge blue">حضور ' + fmtTime(s.checkIn) + "</span></div>";
+        }).join("")
+      : '<div class="empty">مفيش شيفتات تانية هتبدأ النهاردة.</div>';
+
+    /* الموظفين */
+    var monthByName = {};
+    monthly.forEach(function(r){ monthByName[r.name] = r; });
+    var dailyByName = {};
+    daily.forEach(function(r){ dailyByName[r.name] = r; });
+    var empView = EMPLOYEES.filter(function(e){ return matches(e.name); });
+    document.getElementById("employees-grid").innerHTML = empView.length
+      ? empView.map(function(e){
+          var m = monthByName[e.name], d = dailyByName[e.name];
+          return '<div class="emp-card"><div class="person">' +
+            '<div class="avatar">' + initials(e.name) + '</div>' +
+            '<div class="who"><b>' + esc(e.name) + "</b><span>يوم الراحة: " +
+            WEEKDAYS[e.rest] + " · شيفت بيبدأ حوالين " + fmtTime(atTime(today, e.start)) + "</span></div>" +
+            '<span style="margin-inline-start:auto">' + badge(d.status) + "</span></div>" +
+            '<div class="emp-stats">' +
+            "<div><b>" + m.present + "</b><span>أيام حضور</span></div>" +
+            "<div><b>" + m.absent + "</b><span>أيام غياب</span></div>" +
+            "<div><b>" + fmtHours(m.worked) + "</b><span>ساعات شغل</span></div>" +
+            "<div><b>" + fmtHours(m.shortage) + " / " + fmtHours(m.overtime) + "</b><span>نقص / زيادة</span></div></div>" +
+            '<button type="button" class="btn secondary small" data-profile="' + esc(e.name) +
+            '">فتح الملف</button></div>';
+        }).join("")
+      : '<div class="panel empty">مفيش موظفين مطابقين لبحثك.</div>';
+
+    renderProfile(monthName);
+
+    /* ملخص الشهر */
+    document.getElementById("monthly-title").textContent = "ملخص الشهر — " + monthName;
+    var monthlyView = monthly.filter(function(r){ return matches(r.name); });
+    document.getElementById("monthly-body").innerHTML = monthlyView.length
+      ? monthlyView.map(function(r){
+          return "<tr>" +
+            '<td class="name" data-label="">' + nameBtn(r.name) + "</td>" +
+            '<td data-label="أيام الحضور">' + r.present + "</td>" +
+            '<td data-label="أيام الغياب">' + r.absent + "</td>" +
+            '<td data-label="إجمالي الشغل">' + fmtHours(r.worked) + "</td>" +
+            '<td class="short" data-label="إجمالي النقص">' + (r.shortage ? fmtHours(r.shortage) : "—") + "</td>" +
+            '<td class="over" data-label="إجمالي الزيادة">' + (r.overtime ? fmtHours(r.overtime) : "—") + "</td>" +
+            '<td data-label="بصمة انصراف ناقصة">' + (r.missing ? r.missing : "—") + "</td></tr>";
+        }).join("")
+      : '<tr><td colspan="7" class="empty">مفيش موظفين مطابقين لبحثك.</td></tr>';
+
+    /* آخر البصمات */
+    var recent = PUNCHES.filter(function(p){
+        return matches(p.name) && p.dt <= now;
+      }).slice(-100).reverse();
+    document.getElementById("recent-body").innerHTML = recent.length
+      ? recent.map(function(p){
+          var marks = [];
+          if (p.manual) marks.push('<span class="badge orange">يدوية</span>');
+          if (p.ignored) marks.push('<span class="badge">مكررة — اتجاهلت</span>');
+          if (p.note) marks.push(esc(p.note));
+          return "<tr>" +
+            '<td class="name" data-label="">' + nameBtn(p.name) + "</td>" +
+            '<td data-label="التاريخ">' + fmtDateShort(p.dt) + "</td>" +
+            '<td data-label="الوقت">' + fmtTime(p.dt) + "</td>" +
+            '<td data-label="النوع">' + p.type + "</td>" +
+            '<td data-label="يتحسب على يوم">' + fmtDateShort(p.shiftDate) + "</td>" +
+            '<td data-label="ملحوظة">' + (marks.join(" ") || "—") + "</td></tr>";
+        }).join("")
+      : '<tr><td colspan="6" class="empty">لسه مفيش بصمات وصلت.</td></tr>';
+
+    renderManual();
+    renderRest();
+    renderMoney(monthly, monthName);
+
+    /* التنبيهات */
+    document.getElementById("alerts-title").textContent =
+      "تنبيهات يوم " + fmtDateLong(selected);
+    document.getElementById("alerts-list").innerHTML = alerts.length
+      ? alerts.map(alertItem).join("")
+      : '<div class="empty">مفيش تنبيهات في اليوم ده.</div>';
+
+    renderSettingsStatus();
+  }
+
+  function renderProfile(monthName){
+    var box = document.getElementById("profile-content");
+    if (!currentEmployee){ box.innerHTML = ""; return; }
+    var emp = empByName(currentEmployee);
+    var m = monthSummary(selected).filter(function(r){ return r.name === emp.name; })[0];
+    var elapsed = monthElapsed(selected);
+    var rows = "";
+    for (var d = elapsed; d >= 1; d--){
+      var day = new Date(selected.getFullYear(), selected.getMonth(), d);
+      var r = daySummary(day).filter(function(x){ return x.name === emp.name; })[0];
+      var notes = r.shift ? r.shift.punches.filter(function(p){ return p.manual; })
+        .map(function(p){ return p.note || "بصمة يدوية"; }).join(" · ") : "";
+      rows += "<tr>" +
+        '<td class="name" data-label="">' + WEEKDAYS[day.getDay()] + " " + d + "</td>" +
+        '<td data-label="الحضور">' + fmtTime(r.checkIn) + "</td>" +
+        '<td data-label="الانصراف">' + fmtCheckOut(r.checkIn, r.outShown) + "</td>" +
+        '<td data-label="ساعات الشغل">' + fmtHours(r.worked) + "</td>" +
+        '<td class="short" data-label="النقص">' + (r.shortage ? fmtHours(r.shortage) : "—") + "</td>" +
+        '<td class="over" data-label="الزيادة">' + (r.overtime ? fmtHours(r.overtime) : "—") + "</td>" +
+        '<td data-label="الحالة">' + badge(r.status) +
+          (r.started && (r.onRest || r.holiday) ? ' <span class="badge orange">شغل في راحة</span>' : "") + "</td>" +
+        '<td data-label="ملحوظة">' + (notes ? esc(notes) : "—") + "</td></tr>";
+    }
+    box.innerHTML =
+      '<button type="button" class="btn secondary small" data-view="employees" style="margin-bottom:14px">رجوع للموظفين</button>' +
+      '<div class="panel"><div class="person"><div class="avatar" style="width:54px;height:54px;font-size:19px">' +
+      initials(emp.name) + '</div><div class="who"><b style="font-size:20px">' + esc(emp.name) +
+      "</b><span>يوم الراحة: " + WEEKDAYS[emp.rest] + " · شيفت بيبدأ حوالين " +
+      fmtTime(atTime(today, emp.start)) + " · " + monthName + "</span></div></div>" +
+      '<div class="emp-stats" style="margin:16px 0 0">' +
+      "<div><b>" + m.present + "</b><span>أيام حضور</span></div>" +
+      "<div><b>" + m.absent + "</b><span>أيام غياب</span></div>" +
+      "<div><b>" + fmtHours(m.worked) + "</b><span>ساعات شغل</span></div>" +
+      "<div><b>" + fmtHours(m.shortage) + " / " + fmtHours(m.overtime) + "</b><span>نقص / زيادة</span></div></div></div>" +
+      '<div class="panel"><div class="panel-head"><h3>تاريخ الشهر يوم بيوم</h3></div>' +
+      "<table><thead><tr><th>اليوم</th><th>الحضور</th><th>الانصراف</th><th>ساعات الشغل</th>" +
+      "<th>النقص</th><th>الزيادة</th><th>الحالة</th><th>ملحوظة</th></tr></thead><tbody>" +
+      (rows || '<tr><td colspan="8" class="empty">مفيش أيام في الشهر ده لسه.</td></tr>') +
+      "</tbody></table></div>";
+  }
+
+  function renderManual(){
+    var cutoff = new Date(today); cutoff.setDate(cutoff.getDate() - 30);
+    missingCache = SHIFTS.filter(function(s){
+      return !s.checkOut && s.checkIn >= cutoff &&
+        (new Date() - s.checkIn) / 3600000 > MAX_SHIFT_HOURS && matches(s.name);
+    }).sort(function(a,b){ return b.checkIn - a.checkIn; }).slice(0, 20);
+    document.getElementById("missing-list").innerHTML = missingCache.length
+      ? missingCache.map(function(s, i){
+          return '<div class="list-row"><div class="grow">' +
+            personCell(s.name, "حضور " + fmtDateShort(s.checkIn) + " الساعة " + fmtTime(s.checkIn) + " ومفيش انصراف") +
+            '</div><button type="button" class="btn secondary small" data-prefill="' + i +
+            '">إضافة انصراف</button></div>';
+        }).join("")
+      : '<div class="empty">مفيش بصمات انصراف ناقصة في آخر 30 يوم.</div>';
+    var manual = PUNCHES.filter(function(p){ return p.manual; })
+      .sort(function(a,b){ return b.dt - a.dt; });
+    document.getElementById("manual-list").innerHTML = manual.length
+      ? manual.map(function(p){
+          return '<div class="list-row"><div class="grow">' +
+            personCell(p.name, p.type + " · " + fmtDateShort(p.dt) + " · " + fmtTime(p.dt) +
+              (p.note ? " · " + p.note : "")) +
+            '</div><button type="button" class="btn danger small" data-del-manual="' + p.id +
+            '">حذف</button></div>';
+        }).join("")
+      : '<div class="empty">لسه ما ضفتش بصمات يدوية. جرّب تضيف واحدة من فوق.</div>';
+  }
+
+  function renderRest(){
+    document.getElementById("rest-list").innerHTML = EMPLOYEES
+      .filter(function(e){ return matches(e.name); })
+      .map(function(e){
+        var opts = WEEKDAYS.map(function(w, i){
+          return '<option value="' + i + '"' + (e.rest === i ? " selected" : "") + ">" + w + "</option>";
+        }).join("");
+        return '<div class="list-row"><div class="grow">' +
+          personCell(e.name, "شيفت بيبدأ حوالين " + fmtTime(atTime(today, e.start))) +
+          '</div><label style="font-size:12.5px;color:var(--muted);font-weight:700">يوم الراحة ' +
+          '<select data-rest="' + esc(e.name) + '" aria-label="يوم راحة ' + esc(e.name) + '">' +
+          opts + "</select></label></div>";
+      }).join("");
+    var sorted = HOLIDAYS.slice().sort(function(a,b){ return b.date - a.date; });
+    document.getElementById("holiday-list").innerHTML = sorted.length
+      ? sorted.map(function(h){
+          return '<div class="list-row"><div class="grow"><b>' + esc(h.name) + "</b>" +
+            '<div style="color:var(--muted);font-size:13px">' + fmtDateLong(h.date) + "</div></div>" +
+            '<button type="button" class="btn danger small" data-del-holiday="' + dayKey(h.date) +
+            '">حذف</button></div>';
+        }).join("")
+      : '<div class="empty">مفيش إجازات مسجلة.</div>';
+  }
+
+  function renderMoney(monthly, monthName){
+    var rate = parseFloat(document.getElementById("money-rate").value) || 0;
+    var mult = parseFloat(document.getElementById("money-mult").value) || 1;
+    document.getElementById("money-title").textContent = "حساب الفلوس — " + monthName;
+    var rows = monthly.filter(function(r){ return matches(r.name); });
+    var tShort = 0, tOver = 0, tDeduct = 0, tBonus = 0;
+    document.getElementById("money-body").innerHTML = rows.length
+      ? rows.map(function(r){
+          var deduct = r.shortage * rate;
+          var bonus = r.overtime * rate * mult;
+          var net = bonus - deduct;
+          tShort += r.shortage; tOver += r.overtime; tDeduct += deduct; tBonus += bonus;
+          return "<tr>" +
+            '<td class="name" data-label="">' + nameBtn(r.name) + "</td>" +
+            '<td class="short" data-label="ساعات النقص">' + fmtHours(r.shortage) + "</td>" +
+            '<td class="short" data-label="الخصم">' + fmtMoney(deduct) + "</td>" +
+            '<td class="over" data-label="ساعات الزيادة">' + fmtHours(r.overtime) + "</td>" +
+            '<td class="over" data-label="بدل الزيادة">' + fmtMoney(bonus) + "</td>" +
+            '<td data-label="الصافي"><b class="' + (net >= 0 ? "green" : "red") + '">' +
+              (net > 0 ? "+" : "") + fmtMoney(net) + "</b></td></tr>";
+        }).join("")
+      : '<tr><td colspan="6" class="empty">مفيش موظفين مطابقين لبحثك.</td></tr>';
+    var tNet = tBonus - tDeduct;
+    document.getElementById("money-foot").innerHTML =
+      "<tr>" +
+      '<td class="name" data-label="">الإجمالي</td>' +
+      '<td data-label="ساعات النقص">' + fmtHours(tShort) + "</td>" +
+      '<td data-label="الخصم">' + fmtMoney(tDeduct) + "</td>" +
+      '<td data-label="ساعات الزيادة">' + fmtHours(tOver) + "</td>" +
+      '<td data-label="بدل الزيادة">' + fmtMoney(tBonus) + "</td>" +
+      '<td data-label="الصافي">' + (tNet > 0 ? "+" : "") + fmtMoney(tNet) + "</td></tr>";
+  }
+
+  function setSwitch(id, on){
+    var el = document.getElementById(id);
+    el.classList.toggle("on", !!on);
+    el.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  function renderSettingsStatus(){
+    setSwitch("dup-switch", SET.dupIgnore);
+    setSwitch("pw-switch", SET.pwEnabled);
+    setSwitch("backup-switch", SET.backup);
+    setSwitch("home-switch", SET.homeAccess);
+    document.getElementById("backup-status").textContent = SET.backup
+      ? "شغالة " + SET.backupFreq + " · آخر نسخة: " + fmtDateShort(SET.lastBackup) +
+        " الساعة " + fmtTime(SET.lastBackup) + " (تجريبي)"
+      : "واقفة دلوقتي · آخر نسخة: " + fmtDateShort(SET.lastBackup) +
+        " الساعة " + fmtTime(SET.lastBackup) + " (تجريبي)";
+    document.getElementById("home-status").textContent = SET.homeAccess
+      ? "مفعّلة تجريبيًا في الـSample. في النسخة الحقيقية الفتح من البيت هيحتاج Tailscale على لاب الجيم وتليفونك."
+      : "الصفحة بتتفتح دلوقتي من شبكة الجيم بس. الفتح من البيت في النسخة الحقيقية هيحتاج Tailscale على لاب الجيم وتليفونك.";
+  }
+
+  /* ---------- التنقل والتحكم ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 3200);
+  }
+  function setView(view){
+    if (!VIEWS[view]) view = "home";
+    currentView = view;
+    Object.keys(VIEWS).forEach(function(v){
+      document.getElementById("view-" + v).hidden = v !== view;
+    });
+    var navView = view === "profile" ? "employees" : view;
+    document.querySelectorAll("[data-view]").forEach(function(btn){
+      var active = btn.getAttribute("data-view") === navView;
+      btn.classList.toggle("active", active);
+      if (btn.classList.contains("nav-item") || btn.classList.contains("bottom-item")){
+        if (active) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      }
+    });
+    document.getElementById("view-title").textContent =
+      view === "profile" && currentEmployee ? "ملف " + currentEmployee : VIEWS[view][0];
+    document.getElementById("view-sub").textContent = VIEWS[view][1];
+    document.getElementById("sheet").hidden = true;
+    if (view !== "profile"){
+      try { history.replaceState(null, "", "#" + view); } catch(e){}
+    }
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", function(e){
+    var nav = e.target.closest("[data-view]");
+    if (nav){ setView(nav.getAttribute("data-view")); return; }
+    var prof = e.target.closest("[data-profile]");
+    if (prof){
+      currentEmployee = prof.getAttribute("data-profile");
+      render();
+      setView("profile");
+      return;
+    }
+    var pre = e.target.closest("[data-prefill]");
+    if (pre){
+      var s = missingCache[+pre.getAttribute("data-prefill")];
+      if (s){
+        var suggested = new Date(s.checkIn.getTime() + SHIFT_HOURS * 3600000);
+        document.getElementById("m-emp").value = s.name;
+        document.getElementById("m-type").value = "انصراف";
+        document.getElementById("m-date").value = isoDate(suggested);
+        document.getElementById("m-time").value =
+          ("0" + suggested.getHours()).slice(-2) + ":" + ("0" + suggested.getMinutes()).slice(-2);
+        document.getElementById("m-note").value = "نسي يبصم انصراف";
+        document.getElementById("manual-form").scrollIntoView({behavior:"smooth", block:"center"});
+        toast("جهزتلك انصراف " + s.name + " بعد 8 ساعات من حضوره — عدّل الوقت لو محتاج ودوس إضافة");
+      }
+      return;
+    }
+    var delM = e.target.closest("[data-del-manual]");
+    if (delM){
+      var id = +delM.getAttribute("data-del-manual");
+      PUNCHES = PUNCHES.filter(function(p){ return p.id !== id; });
+      rebuild(); render();
+      toast("اتحذفت البصمة اليدوية واتحدثت الحسابات");
+      return;
+    }
+    var delH = e.target.closest("[data-del-holiday]");
+    if (delH){
+      var key = delH.getAttribute("data-del-holiday");
+      HOLIDAYS = HOLIDAYS.filter(function(h){ return dayKey(h.date) !== key; });
+      render();
+      toast("اتحذفت الإجازة — بص على أيام الغياب في ملخص الشهر");
+    }
+  });
+  document.getElementById("more-btn").addEventListener("click", function(){
+    document.getElementById("sheet").hidden = false;
+  });
+  document.getElementById("sheet-close").addEventListener("click", function(){
+    document.getElementById("sheet").hidden = true;
+  });
+  document.getElementById("sheet").addEventListener("click", function(e){
+    if (e.target === this) this.hidden = true;
+  });
+
+  document.getElementById("toolbar").addEventListener("submit", function(e){
+    e.preventDefault(); applyControls();
+  });
+  dateInput.addEventListener("change", applyControls);
+  searchInput.addEventListener("input", function(){
+    query = searchInput.value.trim().toLowerCase();
+    render();
+  });
+  function applyControls(){
+    if (dateInput.value){
+      var parts = dateInput.value.split("-");
+      selected = new Date(+parts[0], +parts[1]-1, +parts[2]);
+    }
+    query = searchInput.value.trim().toLowerCase();
+    render();
+  }
+  document.getElementById("today-btn").addEventListener("click", function(){
+    selected = new Date(today);
+    dateInput.value = isoDate(selected);
+    render();
+  });
+
+  /* تعديل بصمة يدويًا */
+  document.getElementById("manual-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("m-emp").value;
+    var type = document.getElementById("m-type").value;
+    var dateVal = document.getElementById("m-date").value;
+    var timeVal = document.getElementById("m-time").value;
+    var note = document.getElementById("m-note").value.trim();
+    if (!name || !dateVal || !timeVal){ toast("كمّل الموظف والتاريخ والوقت الأول"); return; }
+    var dp = dateVal.split("-"), tp = timeVal.split(":");
+    var dt = new Date(+dp[0], +dp[1]-1, +dp[2], +tp[0], +tp[1]);
+    addPunch(name, dt, true, note || ("بصمة " + type + " يدوية"));
+    PUNCHES.sort(function(a,b){ return a.dt - b.dt; });
+    rebuild(); render();
+    document.getElementById("m-note").value = "";
+    toast("اتضافت بصمة " + type + " لـ" + name + " واتحدثت كل الأقسام");
+  });
+
+  /* الراحة والإجازات */
+  document.getElementById("rest-list").addEventListener("change", function(e){
+    var sel = e.target.closest("[data-rest]");
+    if (!sel) return;
+    var emp = empByName(sel.getAttribute("data-rest"));
+    if (emp){
+      emp.rest = +sel.value;
+      render();
+      toast("يوم راحة " + emp.name + " بقى " + WEEKDAYS[emp.rest]);
+    }
+  });
+  document.getElementById("holiday-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var dateVal = document.getElementById("h-date").value;
+    var name = document.getElementById("h-name").value.trim();
+    if (!dateVal || !name){ toast("اكتب تاريخ الإجازة واسمها"); return; }
+    var dp = dateVal.split("-");
+    var d = new Date(+dp[0], +dp[1]-1, +dp[2]);
+    if (holidayOn(d)){ toast("اليوم ده مسجل إجازة أصلًا"); return; }
+    HOLIDAYS.push({ date:d, name:name });
+    document.getElementById("h-name").value = "";
+    render();
+    toast("اتضافت الإجازة ومش هتتحسب غياب على حد");
+  });
+
+  /* الفلوس */
+  ["money-rate", "money-mult"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", render);
+    document.getElementById(id).addEventListener("change", render);
+  });
+
+  /* الإعدادات */
+  document.getElementById("grace-input").addEventListener("input", function(){
+    var v = parseInt(this.value, 10);
+    SET.grace = isNaN(v) ? 0 : Math.max(0, Math.min(60, v));
+    render();
+  });
+  document.getElementById("dup-minutes").addEventListener("input", function(){
+    var v = parseInt(this.value, 10);
+    SET.dupMinutes = isNaN(v) ? 5 : Math.max(1, Math.min(30, v));
+    rebuild(); render();
+  });
+  function bindSwitch(id, toggle){
+    document.getElementById(id).addEventListener("click", function(){
+      toggle();
+      render();
+    });
+  }
+  bindSwitch("dup-switch", function(){
+    SET.dupIgnore = !SET.dupIgnore;
+    rebuild();
+    toast(SET.dupIgnore
+      ? "تجاهل البصمة المكررة اشتغل — شوف علامتها في آخر البصمات"
+      : "تجاهل البصمة المكررة وقف — البصمات المكررة بقت تتحسب");
+  });
+  bindSwitch("pw-switch", function(){
+    SET.pwEnabled = !SET.pwEnabled;
+    toast(SET.pwEnabled ? "باسورد الصفحة اتفعّل — اكتبه ودوس قفل الصفحة عشان تجرب" : "باسورد الصفحة اتقفل");
+  });
+  bindSwitch("backup-switch", function(){
+    SET.backup = !SET.backup;
+    toast(SET.backup ? "النسخة الاحتياطية التلقائية اشتغلت" : "النسخة الاحتياطية التلقائية وقفت");
+  });
+  bindSwitch("home-switch", function(){
+    SET.homeAccess = !SET.homeAccess;
+    toast(SET.homeAccess ? "الفتح من البيت اتفعّل تجريبيًا" : "الفتح من البيت اتقفل");
+  });
+  document.getElementById("backup-freq").addEventListener("change", function(){
+    SET.backupFreq = this.value;
+    render();
+  });
+  document.getElementById("pw-input").addEventListener("input", function(){
+    SET.pw = this.value;
+  });
+  document.getElementById("lock-btn").addEventListener("click", function(){
+    if (!SET.pwEnabled){ toast("فعّل باسورد الصفحة الأول من الزرار اللي فوق"); return; }
+    if (SET.pw.length < 4){ toast("اكتب باسورد ٤ حروف على الأقل الأول"); return; }
+    document.getElementById("lock-error").textContent = "";
+    document.getElementById("lock-pw").value = "";
+    document.getElementById("lock").hidden = false;
+    document.getElementById("lock-pw").focus();
+  });
+  function tryUnlock(){
+    if (document.getElementById("lock-pw").value === SET.pw){
+      document.getElementById("lock").hidden = true;
+      toast("اتفتحت الصفحة — أهلًا بيك");
+    } else {
+      document.getElementById("lock-error").textContent = "الباسورد غلط، جرّب تاني";
+    }
+  }
+  document.getElementById("unlock-btn").addEventListener("click", tryUnlock);
+  document.getElementById("lock-pw").addEventListener("keydown", function(e){
+    if (e.key === "Enter") tryUnlock();
+  });
+  document.getElementById("lock-reset").addEventListener("click", function(){
+    SET.pwEnabled = false; SET.pw = "";
+    document.getElementById("pw-input").value = "";
+    document.getElementById("lock").hidden = true;
+    render();
+    toast("اتصفرت تجربة الباسورد واتفتحت الصفحة");
+  });
+
+  /* التنزيلات */
+  function download(filename, content, type){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], {type:type}));
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  }
+  function downloadCsv(filename, rows){
+    var csv = "\ufeff" + rows.map(function(r){
+      return r.map(function(c){
+        c = String(c);
+        return /[",\n]/.test(c) ? '"' + c.replace(/"/g,'""') + '"' : c;
+      }).join(",");
+    }).join("\r\n");
+    download(filename, csv, "text/csv;charset=utf-8");
+  }
+  document.getElementById("dl-day").addEventListener("click", function(){
+    var rows = [["الاسم","الحضور","الانصراف","ساعات الشغل","النقص","الزيادة","الحالة"]];
+    daySummary(selected).filter(function(r){ return matches(r.name); }).forEach(function(r){
+      rows.push([r.name, fmtTime(r.checkIn), fmtCheckOut(r.checkIn, r.outShown), fmtHours(r.worked),
+        r.shortage ? fmtHours(r.shortage) : "—",
+        r.overtime ? fmtHours(r.overtime) : "—", STATUS_AR[r.status]]);
+    });
+    downloadCsv("attendance-" + dateInput.value + "-sample.csv", rows);
+    toast("نزل ملف Excel لليوم");
+  });
+  document.getElementById("dl-month").addEventListener("click", function(){
+    var rows = [["الاسم","أيام الحضور","أيام الغياب","إجمالي الشغل","إجمالي النقص","إجمالي الزيادة","بصمة انصراف ناقصة"]];
+    monthSummary(selected).filter(function(r){ return matches(r.name); }).forEach(function(r){
+      rows.push([r.name, r.present, r.absent, fmtHours(r.worked),
+        r.shortage ? fmtHours(r.shortage) : "—",
+        r.overtime ? fmtHours(r.overtime) : "—", r.missing]);
+    });
+    downloadCsv("attendance-month-" + dateInput.value.slice(0,7) + "-sample.csv", rows);
+    toast("نزل ملف Excel للشهر");
+  });
+  document.getElementById("backup-now").addEventListener("click", function(){
+    var data = {
+      sample: true,
+      exportedAt: new Date().toISOString(),
+      settings: { graceMinutes:SET.grace, ignoreDuplicates:SET.dupIgnore,
+        duplicateWindowMinutes:SET.dupMinutes, shiftHours:SHIFT_HOURS },
+      employees: EMPLOYEES.map(function(e){
+        return { name:e.name, restDay:WEEKDAYS[e.rest] };
+      }),
+      holidays: HOLIDAYS.map(function(h){
+        return { date:isoDate(h.date), name:h.name };
+      }),
+      punches: PUNCHES.map(function(p){
+        return { name:p.name, time:p.dt.toISOString(), type:p.type,
+          manual:p.manual, ignoredDuplicate:p.ignored, note:p.note };
+      })
+    };
+    download("gym-attendance-backup-sample.json",
+      JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+    SET.lastBackup = new Date();
+    render();
+    toast("نزلت النسخة الاحتياطية التجريبية");
+  });
+
+  /* تحديث تلقائي كل 15 ثانية */
+  var countdown = 15;
+  var note = document.getElementById("refresh-note");
+  function tickNote(){
+    note.textContent = "هيتحدث تلقائيًا بعد " + countdown +
+      " ثانية — زي صفحة الجيم، الـSample بيحدّث نفسه كل 15 ثانية وانت واقف على نفس القسم.";
+  }
+  setInterval(function(){
+    countdown--;
+    if (countdown <= 0){
+      countdown = 15;
+      var ae = document.activeElement;
+      var editing = ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName);
+      if (!editing && document.getElementById("lock").hidden) render();
+    }
+    tickNote();
+  }, 1000);
+
+  var startView = (location.hash || "").replace("#", "");
+  render();
+  setView(VIEWS[startView] && startView !== "profile" ? startView : "home");
+  tickNote();
+})();
+</script>
+</body>
+</html>
