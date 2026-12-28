@@ -515,9 +515,9 @@
           <label>التاريخ<input type="date" id="m-date" required></label>
           <label>الوقت<input type="time" id="m-time" required></label>
           <label class="wide">ملحوظة<input type="text" id="m-note" placeholder="مثال: نسي يبصم انصراف"></label>
-          <label>&nbsp;<button type="submit" class="btn">إضافة البصمة</button></label>
+          <label>&nbsp;<button type="submit" class="btn">حفظ البصمة</button></label>
         </form>
-        <p class="note">لو الانصراف بعد نص الليل اختار تاريخ تاني يوم، والشيفت هيتحسب كله على يوم الحضور. البصمة اليدوية بتظهر على طول في الحضور اليومي وملخص الشهر وآخر البصمات.</p>
+        <p class="note">لو الانصراف بعد نص الليل اختار تاريخ تاني يوم، والشيفت هيتحسب كله على يوم الحضور. البصمة اليدوية بتتحفظ على الجهاز اللي فاتح منه الموقع وبتفضل موجودة لما تقفل وتفتح، وبتظهر على طول في الحضور اليومي وملخص الشهر وآخر البصمات.</p>
       </div>
       <div class="panel">
         <div class="panel-head"><h3>البصمات اليدوية المضافة</h3></div>
@@ -854,6 +854,46 @@
     return shifts;
   }
   function rebuild(){ SHIFTS = buildShifts(); }
+
+  /* ---------- الحفظ على الجهاز ----------
+     البصمات اليدوية وأيام الراحة والإجازات والإعدادات بتتحفظ في
+     متصفح الجهاز، فتفضل موجودة بعد القفل والفتح. */
+  var STORE_KEY = "gym-attendance-v1";
+  function saveState(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        manual: PUNCHES.filter(function(p){ return p.manual; }).map(function(p){
+          return { name:p.name, dt:p.dt.toISOString(), note:p.note };
+        }),
+        rest: EMPLOYEES.reduce(function(o,e){ o[e.name]=e.rest; return o; }, {}),
+        holidays: HOLIDAYS.map(function(h){ return { date:h.date.toISOString(), name:h.name }; }),
+        grace: SET.grace, dupIgnore: SET.dupIgnore, dupMinutes: SET.dupMinutes
+      }));
+    }catch(e){}
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var st = JSON.parse(raw);
+      (st.manual || []).forEach(function(m){
+        if (empByName(m.name)) addPunch(m.name, new Date(m.dt), true, m.note || "بصمة يدوية");
+      });
+      if (st.rest) EMPLOYEES.forEach(function(e){
+        if (typeof st.rest[e.name] === "number") e.rest = st.rest[e.name];
+      });
+      (st.holidays || []).forEach(function(h){
+        HOLIDAYS.push({ date:new Date(h.date), name:h.name });
+      });
+      if (typeof st.grace === "number") SET.grace = st.grace;
+      if (typeof st.dupIgnore === "boolean") SET.dupIgnore = st.dupIgnore;
+      if (typeof st.dupMinutes === "number") SET.dupMinutes = st.dupMinutes;
+      PUNCHES.sort(function(a,b){ return a.dt - b.dt; });
+    }catch(e){}
+  }
+  loadState();
+  document.getElementById("grace-input").value = SET.grace;
+  document.getElementById("dup-minutes").value = SET.dupMinutes;
   rebuild();
 
   function shortageOf(worked){
@@ -1544,7 +1584,7 @@
     if (delM){
       var id = +delM.getAttribute("data-del-manual");
       PUNCHES = PUNCHES.filter(function(p){ return p.id !== id; });
-      rebuild(); render();
+      saveState(); rebuild(); render();
       toast("اتحذفت البصمة اليدوية واتحدثت الحسابات");
       return;
     }
@@ -1552,7 +1592,7 @@
     if (delH){
       var key = delH.getAttribute("data-del-holiday");
       HOLIDAYS = HOLIDAYS.filter(function(h){ return dayKey(h.date) !== key; });
-      render();
+      saveState(); render();
       toast("اتحذفت الإجازة — بص على أيام الغياب في ملخص الشهر");
     }
   });
@@ -1626,9 +1666,9 @@
     var dt = new Date(+dp[0], +dp[1]-1, +dp[2], +tp[0], +tp[1]);
     addPunch(name, dt, true, note || ("بصمة " + type + " يدوية"));
     PUNCHES.sort(function(a,b){ return a.dt - b.dt; });
-    rebuild(); render();
+    saveState(); rebuild(); render();
     document.getElementById("m-note").value = "";
-    toast("اتضافت بصمة " + type + " لـ" + name + " واتحدثت كل الأقسام");
+    toast("اتحفظت بصمة " + type + " لـ" + name + " وهتفضل موجودة لما تقفل وتفتح");
   });
 
   /* الراحة والإجازات */
@@ -1638,7 +1678,7 @@
     var emp = empByName(sel.getAttribute("data-rest"));
     if (emp){
       emp.rest = +sel.value;
-      render();
+      saveState(); render();
       toast("يوم راحة " + emp.name + " بقى " + WEEKDAYS[emp.rest]);
     }
   });
@@ -1652,7 +1692,7 @@
     if (holidayOn(d)){ toast("اليوم ده مسجل إجازة أصلًا"); return; }
     HOLIDAYS.push({ date:d, name:name });
     document.getElementById("h-name").value = "";
-    render();
+    saveState(); render();
     toast("اتضافت الإجازة ومش هتتحسب غياب على حد");
   });
 
@@ -1666,12 +1706,12 @@
   document.getElementById("grace-input").addEventListener("input", function(){
     var v = parseInt(this.value, 10);
     SET.grace = isNaN(v) ? 0 : Math.max(0, Math.min(60, v));
-    render();
+    saveState(); render();
   });
   document.getElementById("dup-minutes").addEventListener("input", function(){
     var v = parseInt(this.value, 10);
     SET.dupMinutes = isNaN(v) ? 5 : Math.max(1, Math.min(30, v));
-    rebuild(); render();
+    saveState(); rebuild(); render();
   });
   function bindSwitch(id, toggle){
     document.getElementById(id).addEventListener("click", function(){
@@ -1681,7 +1721,7 @@
   }
   bindSwitch("dup-switch", function(){
     SET.dupIgnore = !SET.dupIgnore;
-    rebuild();
+    saveState(); rebuild();
     toast(SET.dupIgnore
       ? "تجاهل البصمة المكررة اشتغل — شوف علامتها في آخر البصمات"
       : "تجاهل البصمة المكررة وقف — البصمات المكررة بقت تتحسب");
