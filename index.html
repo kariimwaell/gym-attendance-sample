@@ -22,6 +22,7 @@
     --badge-gray-bg:#e7ebe7; --badge-gray-ink:#4c5a4f;
     --sample-bg:#fdf3d3; --sample-ink:#6d5400; --sample-border:#e8cf7e;
     --shadow:0 1px 2px rgba(21,53,29,.06),0 4px 14px rgba(21,53,29,.05);
+    --row-alt:#f4f8f1;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -35,7 +36,7 @@
       --badge-orange-bg:#4a3a17; --badge-orange-ink:#ffd58a;
       --badge-gray-bg:#2e3831; --badge-gray-ink:#c2cec3;
       --sample-bg:#3a3112; --sample-ink:#ffe08a; --sample-border:#77631e;
-      --shadow:none;
+      --shadow:none; --row-alt:#202924;
     }
   }
   *{box-sizing:border-box}
@@ -175,6 +176,14 @@
   .inline-fields label{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:5px}
   .inline-fields input{width:110px}
   tfoot td{font-weight:800;background:var(--green-soft)}
+  .detail-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+  .detail-controls label{font-size:12.5px;color:var(--muted);font-weight:700;display:flex;flex-direction:column;gap:5px}
+  .detail-summary{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .detail-summary .badge{font-size:13px;padding:6px 12px}
+  .detail-table thead th{position:sticky;top:0;z-index:2}
+  .detail-table tbody tr.day-alt{background:var(--row-alt)}
+  .detail-table tbody tr.day-start td{border-top:2px solid var(--green)}
+  td.date-cell{font-weight:700}
   .toast{position:fixed;bottom:26px;inset-inline:0;margin-inline:auto;width:max-content;max-width:92vw;z-index:60;
     background:var(--side-bg);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;font-size:14.5px;
     box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s ease;text-align:center}
@@ -267,6 +276,7 @@
     <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15M15.5 4.5v15"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
   </defs>
 </svg>
@@ -289,6 +299,7 @@
         <div class="nav-group-title">الموظفين والتقارير</div>
         <button class="nav-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
         <button class="nav-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
+        <button class="nav-item" data-view="monthdetail"><svg><use href="#i-table"/></svg>حضور الشهر بالتفصيل</button>
         <button class="nav-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
         <button class="nav-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
       </div>
@@ -352,7 +363,10 @@
       </div>
       <div class="panel">
         <div class="panel-head"><h3 id="home-month-title">ملخص الشهر</h3>
-          <button class="btn secondary small hide-mobile" data-view="monthly">التفاصيل</button></div>
+          <span class="inline-fields">
+            <button class="btn secondary small hide-mobile" data-view="monthdetail">يوم بيوم</button>
+            <button class="btn secondary small hide-mobile" data-view="monthly">التجميعة</button>
+          </span></div>
         <div id="home-month"></div>
       </div>
     </section>
@@ -398,12 +412,36 @@
     <section class="view" id="view-monthly" hidden>
       <div class="panel">
         <div class="panel-head"><h3 id="monthly-title">ملخص الشهر</h3>
-          <button class="btn secondary small" id="dl-month">تنزيل Excel للشهر</button></div>
+          <span class="inline-fields">
+            <button class="btn secondary small" data-view="monthdetail">حضور الشهر بالتفصيل</button>
+            <button class="btn secondary small" id="dl-month">تنزيل Excel للشهر</button>
+          </span></div>
         <table>
           <thead><tr><th>الاسم</th><th>أيام الحضور</th><th>أيام الغياب</th><th>إجمالي الشغل</th><th>إجمالي النقص</th><th>إجمالي الزيادة</th><th>بصمة انصراف ناقصة</th></tr></thead>
           <tbody id="monthly-body"></tbody>
         </table>
         <p class="note">أيام الغياب ما بتشملش يوم الراحة الأسبوعي ولا الإجازات المسجلة، والشيفت الليلي بيتحسب على يوم الحضور فما بيزودش يوم حضور جديد. النقص بيتحسب بعد فترة السماح من الإعدادات.</p>
+      </div>
+    </section>
+
+    <!-- حضور الشهر بالتفصيل -->
+    <section class="view" id="view-monthdetail" hidden>
+      <div class="panel">
+        <div class="panel-head"><h3 id="monthdetail-title">حضور الشهر بالتفصيل</h3>
+          <button class="btn secondary small" id="dl-monthdetail">تنزيل Excel بالتفصيل</button></div>
+        <form class="detail-controls" id="monthdetail-controls">
+          <label>الشهر<input type="month" id="detail-month"></label>
+          <label>الموظف
+            <select id="detail-emp"><option value="">كل الموظفين</option></select>
+          </label>
+          <label>ابحث بالاسم<input type="search" id="detail-search" dir="auto" placeholder="اسم الموظف"></label>
+        </form>
+        <div class="detail-summary" id="monthdetail-summary"></div>
+        <table class="detail-table">
+          <thead><tr><th>التاريخ</th><th>اليوم</th><th>الاسم</th><th>الحضور</th><th>الانصراف</th><th>ساعات الشغل</th><th>النقص</th><th>الزيادة</th><th>الحالة</th></tr></thead>
+          <tbody id="monthdetail-body"></tbody>
+        </table>
+        <p class="note">ده الشهر كله يوم بيوم، مش تجميعة: كل صف يوم واحد لموظف واحد، جه الساعة كام ومشي الساعة كام. أيام الغياب والراحة والإجازة وبصمة الانصراف الناقصة بيظهروا برضه، والانصراف اللي بعد نص الليل مكتوب جنبه «تاني يوم» والشيفت كله بيتحسب على يوم الحضور. اختار موظف واحد من فوق عشان تشوف شهره لوحده من أول يوم لآخر يوم.</p>
       </div>
     </section>
 
@@ -583,6 +621,7 @@
       <button class="sheet-item" data-view="alerts"><svg><use href="#i-alert"/></svg>التنبيهات</button>
       <button class="sheet-item" data-view="employees"><svg><use href="#i-users"/></svg>الموظفين</button>
       <button class="sheet-item" data-view="monthly"><svg><use href="#i-chart"/></svg>ملخص الشهر</button>
+      <button class="sheet-item" data-view="monthdetail"><svg><use href="#i-table"/></svg>حضور الشهر بالتفصيل</button>
       <button class="sheet-item" data-view="recent"><svg><use href="#i-list"/></svg>آخر البصمات</button>
       <button class="sheet-item" data-view="money"><svg><use href="#i-money"/></svg>حساب الفلوس</button>
       <button class="sheet-item" data-view="manual"><svg><use href="#i-edit"/></svg>تعديل بصمة</button>
@@ -822,11 +861,13 @@
          والزيادة بيتحسبوا بعد الانصراف. */
       var started = !!shift && checkIn <= now;
       var finished = !!shift && !!checkOut && checkOut <= now;
-      var worked = finished ? shift.worked
-        : started ? (now - checkIn) / 3600000 : null;
       var onRest = selected.getDay() === emp.rest;
       var stillOpen = shift && !checkOut &&
         (now - checkIn) / 3600000 <= MAX_SHIFT_HOURS;
+      /* اللي ناقص انصراف من يوم فات ساعاتُه مش معروفة، ما تتحسبش لحد دلوقتي */
+      var worked = finished ? shift.worked
+        : started && (stillOpen || (checkOut && checkOut > now))
+          ? (now - checkIn) / 3600000 : null;
       var status = !shift
           ? (holiday ? "Holiday" : onRest ? "Rest" : isPast ? "Absent" : "Not Yet")
         : !started ? "Not Started"
@@ -925,7 +966,7 @@
   var STATUS_AR = {
     "Absent":"غايب", "Not Yet":"لسه ما بصمش", "In Shift":"لسه في الشيفت",
     "Finished":"خلّص", "Present":"حاضر", "Missing Check-Out":"ناقص بصمة انصراف",
-    "Not Started":"لسه ما بدأش", "Rest":"يوم راحة", "Holiday":"إجازة"
+    "Not Started":"لسه ما بدأش", "Rest":"يوم راحة", "Holiday":"إجازة", "Future":"لسه جاي"
   };
   var VIEWS = {
     home:      ["الرئيسية", "نظرة سريعة على اليوم والشهر — وكل قسم له صفحته من المنيو"],
@@ -934,7 +975,8 @@
     alerts:    ["التنبيهات", "اللي محتاج انتباهك في اليوم المختار"],
     employees: ["الموظفين", "دوس على أي موظف عشان تفتح ملفه في الشهر"],
     profile:   ["ملف الموظف", "تاريخ الحضور يوم بيوم في الشهر المختار"],
-    monthly:   ["ملخص الشهر", "أيام الحضور والغياب وإجمالي الساعات لكل موظف"],
+    monthly:   ["ملخص الشهر", "تجميعة الشهر: أيام الحضور والغياب وإجمالي الساعات لكل موظف"],
+    monthdetail:["حضور الشهر بالتفصيل", "الشهر كله يوم بيوم: جه الساعة كام ومشي الساعة كام"],
     recent:    ["آخر البصمات", "أحدث 100 بصمة وصلت من الجهاز"],
     manual:    ["تعديل بصمة ناقصة", "ضيف حضور أو انصراف يدويًا لو حد نسي يبصم"],
     rest:      ["أيام الراحة والإجازات", "عشان الغياب ما يتحسبش في يوم الراحة"],
@@ -945,6 +987,7 @@
   var query = "";
   var currentView = "home";
   var currentEmployee = null;
+  var detailEmployee = "";
   var missingCache = [];
 
   function isoDate(d){
@@ -960,10 +1003,23 @@
   document.getElementById("m-emp").innerHTML = EMPLOYEES.map(function(e){
     return '<option value="' + esc(e.name) + '">' + esc(e.name) + "</option>";
   }).join("");
+  var detailMonthInput = document.getElementById("detail-month");
+  var detailEmpSelect = document.getElementById("detail-emp");
+  var detailSearchInput = document.getElementById("detail-search");
+  detailEmpSelect.innerHTML = '<option value="">كل الموظفين</option>' +
+    EMPLOYEES.map(function(e){
+      return '<option value="' + esc(e.name) + '">' + esc(e.name) + "</option>";
+    }).join("");
+  var firstDetailMonth = firstSampleDay.getDate() === 1
+    ? new Date(firstSampleDay.getFullYear(), firstSampleDay.getMonth(), 1)
+    : new Date(firstSampleDay.getFullYear(), firstSampleDay.getMonth() + 1, 1);
+  detailMonthInput.min = isoDate(firstDetailMonth).slice(0, 7);
+  detailMonthInput.max = isoDate(today).slice(0, 7);
+  detailMonthInput.value = isoDate(selected).slice(0, 7);
 
   function badge(status){
     var cls = {"Absent":"red","Not Yet":"orange","In Shift":"green","Finished":"blue",
-               "Present":"blue","Missing Check-Out":"orange","Not Started":"orange","Rest":"","Holiday":""}[status] || "";
+               "Present":"blue","Missing Check-Out":"orange","Not Started":"orange","Rest":"","Holiday":"","Future":""}[status] || "";
     return '<span class="badge ' + cls + '">' + STATUS_AR[status] + "</span>";
   }
   function matches(name){ return !query || name.toLowerCase().indexOf(query) !== -1; }
@@ -1131,6 +1187,7 @@
       : '<div class="panel empty">مفيش موظفين مطابقين لبحثك.</div>';
 
     renderProfile(monthName);
+    renderMonthDetail(monthName);
 
     /* ملخص الشهر */
     document.getElementById("monthly-title").textContent = "ملخص الشهر — " + monthName;
@@ -1180,6 +1237,69 @@
       : '<div class="empty">مفيش تنبيهات في اليوم ده.</div>';
 
     renderSettingsStatus();
+  }
+
+  function collectMonthDetail(){
+    var y = selected.getFullYear(), m = selected.getMonth();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    var rows = [];
+    for (var d = 1; d <= daysInMonth; d++){
+      var day = new Date(y, m, d);
+      daySummary(day).forEach(function(r){
+        if (detailEmployee && r.name !== detailEmployee) return;
+        if (!matches(r.name)) return;
+        var status = r.status;
+        if (day > today && !r.shift && status === "Not Yet") status = "Future";
+        rows.push({ day:day, dayNum:d, r:r, status:status });
+      });
+    }
+    return rows;
+  }
+  function renderMonthDetail(monthName){
+    document.getElementById("monthdetail-title").textContent =
+      "حضور الشهر بالتفصيل — " + monthName;
+    var monthVal = isoDate(selected).slice(0, 7);
+    if (document.activeElement !== detailMonthInput &&
+        detailMonthInput.value !== monthVal)
+      detailMonthInput.value = monthVal;
+    var rows = collectMonthDetail();
+    var present = 0, absent = 0, rest = 0, missing = 0;
+    rows.forEach(function(x){
+      if (x.status === "Absent") absent++;
+      else if (x.status === "Rest" || x.status === "Holiday") rest++;
+      else if (x.status === "Missing Check-Out"){ present++; missing++; }
+      else if (x.r.started) present++;
+    });
+    document.getElementById("monthdetail-summary").innerHTML =
+      '<span class="badge blue">' + (detailEmployee || "كل الموظفين") + "</span>" +
+      '<span class="badge">' + rows.length + " يوم في الجدول</span>" +
+      '<span class="badge green">حضور ' + present + "</span>" +
+      '<span class="badge red">غياب ' + absent + "</span>" +
+      '<span class="badge">راحة وإجازة ' + rest + "</span>" +
+      (missing ? '<span class="badge orange">انصراف ناقص ' + missing + "</span>" : "");
+    var lastDayNum = 0;
+    document.getElementById("monthdetail-body").innerHTML = rows.length
+      ? rows.map(function(x){
+          var r = x.r;
+          var firstOfDay = x.dayNum !== lastDayNum;
+          lastDayNum = x.dayNum;
+          var cls = (x.dayNum % 2 === 0 ? "day-alt " : "") +
+            (firstOfDay && x.dayNum !== 1 ? "day-start" : "");
+          return '<tr class="' + cls + '">' +
+            '<td class="date-cell" data-label="التاريخ">' + fmtDateShort(x.day) + "</td>" +
+            '<td data-label="اليوم">' + WEEKDAYS[x.day.getDay()] + "</td>" +
+            '<td class="name" data-label="الاسم">' + nameBtn(r.name) + "</td>" +
+            '<td data-label="الحضور">' + fmtTime(r.checkIn) + "</td>" +
+            '<td data-label="الانصراف">' + fmtCheckOut(r.checkIn, r.outShown) + "</td>" +
+            '<td data-label="ساعات الشغل">' + fmtHours(r.worked) + "</td>" +
+            '<td class="short" data-label="النقص">' + (r.shortage ? fmtHours(r.shortage) : "—") + "</td>" +
+            '<td class="over" data-label="الزيادة">' + (r.overtime ? fmtHours(r.overtime) : "—") + "</td>" +
+            '<td data-label="الحالة">' + badge(x.status) +
+              (r.started && (r.onRest || r.holiday)
+                ? ' <span class="badge orange">شغل في ' + (r.holiday ? "إجازة" : "راحة") + "</span>" : "") +
+            "</td></tr>";
+        }).join("")
+      : '<tr><td colspan="9" class="empty">مفيش موظفين مطابقين لاختيارك في الشهر ده.</td></tr>';
   }
 
   function renderProfile(monthName){
@@ -1418,7 +1538,32 @@
   dateInput.addEventListener("change", applyControls);
   searchInput.addEventListener("input", function(){
     query = searchInput.value.trim().toLowerCase();
+    detailSearchInput.value = searchInput.value;
     render();
+  });
+  detailSearchInput.addEventListener("input", function(){
+    query = detailSearchInput.value.trim().toLowerCase();
+    searchInput.value = detailSearchInput.value;
+    render();
+  });
+  detailEmpSelect.addEventListener("change", function(){
+    detailEmployee = detailEmpSelect.value;
+    render();
+  });
+  detailMonthInput.addEventListener("change", function(){
+    if (!detailMonthInput.value) return;
+    var parts = detailMonthInput.value.split("-");
+    var y = +parts[0], m = +parts[1] - 1;
+    var lastDay = new Date(y, m + 1, 0).getDate();
+    var dayNum = Math.min(selected.getDate(), lastDay);
+    if (y === today.getFullYear() && m === today.getMonth())
+      dayNum = Math.min(dayNum, today.getDate());
+    selected = new Date(y, m, dayNum);
+    dateInput.value = isoDate(selected);
+    render();
+  });
+  document.getElementById("monthdetail-controls").addEventListener("submit", function(e){
+    e.preventDefault();
   });
   function applyControls(){
     if (dateInput.value){
@@ -1590,6 +1735,18 @@
     });
     downloadCsv("attendance-month-" + dateInput.value.slice(0,7) + "-sample.csv", rows);
     toast("نزل ملف Excel للشهر");
+  });
+  document.getElementById("dl-monthdetail").addEventListener("click", function(){
+    var rows = [["التاريخ","اليوم","الاسم","الحضور","الانصراف","ساعات الشغل","النقص","الزيادة","الحالة"]];
+    collectMonthDetail().forEach(function(x){
+      var r = x.r;
+      rows.push([fmtDateShort(x.day), WEEKDAYS[x.day.getDay()], r.name,
+        fmtTime(r.checkIn), fmtCheckOut(r.checkIn, r.outShown), fmtHours(r.worked),
+        r.shortage ? fmtHours(r.shortage) : "—",
+        r.overtime ? fmtHours(r.overtime) : "—", STATUS_AR[x.status]]);
+    });
+    downloadCsv("attendance-month-detail-" + isoDate(selected).slice(0,7) + "-sample.csv", rows);
+    toast("نزل ملف Excel لحضور الشهر بالتفصيل");
   });
   document.getElementById("backup-now").addEventListener("click", function(){
     var data = {
