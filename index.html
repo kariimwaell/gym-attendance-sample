@@ -38,7 +38,11 @@ h2{font-size:30px;margin:0 0 6px}
 .btn{background:var(--gold);color:#171106;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer}
 .btn.ghost{background:none;color:var(--gold2);border:1px solid var(--gold)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:16px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.card .ico{position:absolute;top:14px;inset-inline-end:14px;width:34px;height:34px;border-radius:10px;background:#2a2408;color:var(--gold2);display:grid;place-items:center;font-size:17px}
+.countdown{color:var(--muted);text-align:center;font-size:13px;margin:2px 0 10px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel-head h3{margin:0}
 .card .lbl{color:var(--muted);font-weight:700}
 .card .num{font-size:40px;font-weight:900;color:var(--gold2);margin:6px 0}
 .card .num.red{color:var(--red)}
@@ -110,10 +114,17 @@ footer{color:var(--muted);text-align:center;font-size:12px;margin-top:30px}
     <h2>الرئيسية</h2><p class="sub">نظرة سريعة على اليوم والشهر — وكل قسم له صفحته من المنيو</p>
     <div id="home-meta"></div>
     <div class="banner" id="home-banner"></div>
+    <div class="controls" style="justify-content:flex-start">
+      <label>التاريخ<input type="date" id="home-date" value="2026-12-29"></label>
+      <label>ابحث بالاسم<input type="text" id="home-search" placeholder="اسم الموظف"></label>
+      <button class="btn" type="button">عرض</button>
+      <button class="btn ghost" type="button">النهاردة</button>
+    </div>
+    <div class="countdown">هيتحدث تلقائيًا بعد 15 ثانية — الصفحة بتحدّث نفسها كل 15 ثانية وانت واقف على نفس القسم.</div>
     <div class="cards" id="home-cards"></div>
     <div class="grid2">
-      <div class="panel"><h3>الموجودين في الجيم دلوقتي</h3><div id="home-present"></div></div>
-      <div class="panel"><h3>أهم التنبيهات</h3><div id="home-alerts"></div></div>
+      <div class="panel"><div class="panel-head"><h3>الموجودين في الجيم دلوقتي</h3><button class="btn ghost" type="button" onclick="showView('present')">عرض الكل</button></div><div id="home-present"></div></div>
+      <div class="panel"><div class="panel-head"><h3>أهم التنبيهات</h3><button class="btn ghost" type="button" onclick="showView('alerts')">كل التنبيهات</button></div><div id="home-alerts"></div></div>
     </div>
     <div class="panel"><h3 id="home-day-title"></h3><div class="tablewrap" id="home-day"></div></div>
   </section>
@@ -319,10 +330,10 @@ document.getElementById('side-foot').innerHTML='آخر اتصال من الجه�
 document.getElementById('home-meta').innerHTML='<p class="sub">آخر تحديث: '+fmtTime(NOW)+' · آخر بصمة: '+(lastPunch?fmtDate(parseDt(lastPunch.dt))+' '+fmtTime(parseDt(lastPunch.dt)):'—')+'</p>';
 document.getElementById('home-banner').textContent=lastPunch?('بيانات حية — بصمات جهاز الجيم بتتحدث على طول من لاب الجيم، آخر بصمة '+lastPunch.name+' '+fmtDate(parseDt(lastPunch.dt))+' الساعة '+fmtTime(parseDt(lastPunch.dt))+'.'):'';
 document.getElementById('home-cards').innerHTML=
- '<div class="card"><div class="lbl">حاضر النهاردة</div><div class="num">'+presentToday+'</div><div class="hint">من '+DATA.employees.length+' موظف</div></div>'+
- '<div class="card"><div class="lbl">لسه ما حضرش</div><div class="num red">'+absentToday+'</div><div class="hint">'+(todayRecords.some(function(r){return r.cat==='rest';})?'فيه حد في راحة':'مفيش حد في راحة')+'</div></div>'+
- '<div class="card"><div class="lbl">موجودين دلوقتي</div><div class="num">'+present.length+'</div><div class="hint">'+(present.length?'لسه في الشيفت':'مفيش حد في الشيفت حاليًا')+'</div></div>'+
- '<div class="card"><div class="lbl">آخر بصمة</div><div class="num">'+(lastPunch?fmtTime(parseDt(lastPunch.dt)):'—')+'</div><div class="hint">'+(lastPunch?esc(lastPunch.name)+' · حضور · '+fmtDate(parseDt(lastPunch.dt)):'')+'</div></div>';
+ '<div class="card"><div class="ico">👥</div><div class="lbl">حاضر النهاردة</div><div class="num">'+presentToday+'</div><div class="hint">من '+DATA.employees.length+' موظف</div></div>'+
+ '<div class="card"><div class="ico">👤</div><div class="lbl">لسه ما حضرش</div><div class="num red">'+absentToday+'</div><div class="hint">'+(todayRecords.some(function(r){return r.cat==='rest';})?'فيه حد في راحة':'مفيش حد في راحة')+'</div></div>'+
+ '<div class="card"><div class="ico">◷</div><div class="lbl">موجودين دلوقتي</div><div class="num">'+present.length+'</div><div class="hint">'+(present.length?'لسه في الشيفت':'مفيش حد في الشيفت حاليًا')+'</div></div>'+
+ '<div class="card"><div class="ico">◉</div><div class="lbl">آخر بصمة</div><div class="num">'+(lastPunch?fmtTime(parseDt(lastPunch.dt)):'—')+'</div><div class="hint">'+(lastPunch?esc(lastPunch.name)+' · حضور · '+fmtDate(parseDt(lastPunch.dt)):'')+'</div></div>';
 document.getElementById('home-present').innerHTML=present.length?present.map(personRow).join(''):'<div class="empty">مفيش حد في الشيفت دلوقتي.</div>';
 document.getElementById('home-alerts').innerHTML=alertList.length?alertList.slice(0,6).map(function(a){return '<div class="alert">● '+esc(a)+'</div>';}).join(''):'<div class="empty">مفيش تنبيهات.</div>';
 document.getElementById('home-day-title').textContent='حضور يوم '+DAY_NAMES[NOW.getDay()]+'، '+fmtDate(NOW);
