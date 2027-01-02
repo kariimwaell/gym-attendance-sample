@@ -539,6 +539,25 @@
   .honor-row .who{flex:1;min-width:0}
   .honor-row .who b{overflow-wrap:anywhere}
   .honor-prev{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border:1px dashed var(--border);border-radius:14px;max-width:100%;box-sizing:border-box}
+
+/* FHG-DESIGN-20270102: clickable counters, pending, problems, contact, notes, animation */
+@keyframes fhgFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.cards .stat,.emp-card,.panel{animation:fhgFadeUp .45s ease both}
+.cards .stat:nth-child(2){animation-delay:.05s}.cards .stat:nth-child(3){animation-delay:.1s}.cards .stat:nth-child(4){animation-delay:.15s}
+button.stat{width:100%;text-align:inherit;font:inherit;color:inherit;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+button.stat:hover,button.stat:focus-visible{transform:translateY(-2px);border-color:var(--gold,#f5c518);box-shadow:0 8px 24px rgba(0,0,0,.28);outline:none}
+.stat .tap-hint{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:6px}
+.pending-banner{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:14px;border:1px solid rgba(245,197,24,.65);background:linear-gradient(135deg,rgba(245,197,24,.18),rgba(245,197,24,.05));color:inherit;font:inherit;font-weight:800;cursor:pointer;animation:fhgFadeUp .45s ease both}
+.pending-banner .count{background:#f5c518;color:#111;border-radius:999px;min-width:34px;padding:3px 10px;text-align:center}
+.home-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.home-detail{margin:0 0 16px;animation:fhgFadeUp .35s ease both}
+.home-detail .detail-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.home-detail .detail-row:last-child{border-bottom:0}
+.emp-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.emp-actions a,.emp-actions button{text-decoration:none}
+.quick-note{margin-top:10px;padding:9px 11px;border-radius:10px;background:rgba(245,197,24,.09);border:1px dashed rgba(245,197,24,.45);font-size:13px}
+.quick-note b{color:#f5c518}
+@media (prefers-reduced-motion:reduce){.cards .stat,.emp-card,.panel,.pending-banner,.home-detail{animation:none}button.stat{transition:none}}
 </style>
 </head>
 <body><div id="snapshot-banner" style="position:sticky;top:0;z-index:9999;background:#111;color:#f5c518;padding:8px 12px;font:14px sans-serif;text-align:center">نسخة أوفلاين — البيانات كما كانت وقت إنشائها: 2027-01-02T09:54:32</div>
@@ -622,7 +641,10 @@
 
     <!-- الرئيسية -->
     <section class="view" id="view-home">
+      <div id="home-pending"></div>
       <div class="cards" id="cards"></div>
+      <div class="home-tools"><button type="button" class="btn secondary small" data-home-filter="problems">⚠ مشاكل بس</button></div>
+      <div class="panel home-detail" id="home-detail" hidden></div>
       <div class="panel offline-hero offline-dl-wrap"><div class="setting-row"><div class="grow"><h4>نسخة أوفلاين من الموقع</h4><p>نزّل ملف واحد فيه الموقع كله ببيانات دلوقتي، يفتح من غير نت.</p></div><a class="btn offline-dl" href="/api/offline.html" download></a></div></div>
       <div class="grid-2">
         <div class="panel">
@@ -2300,11 +2322,19 @@
     return '<div class="person">' + avatarHtml(empByName(name) || {name:name}) +
       '<div class="who"><b>' + esc(name) + "</b><span>" + esc(sub || "") + "</span></div></div>";
   }
-  function statCard(label, value, cls, foot, icon){
-    return '<div class="stat"><div class="row"><span class="label">' + label + '</span>' +
+  function statCard(label, value, cls, foot, icon, filter){
+    var inner = '<div class="row"><span class="label">' + label + '</span>' +
       '<span class="icon"><svg><use href="#' + icon + '"/></svg></span></div>' +
-      '<div class="value ' + cls + '">' + value + "</div>" +
-      (foot ? '<div class="foot">' + foot + "</div>" : "") + "</div>";
+      '<div class="value ' + cls + '" data-count="' + value + '">' + value + "</div>" +
+      (foot ? '<div class="foot">' + foot + "</div>" : "") +
+      (filter ? '<div class="tap-hint">دوس عشان تشوفهم ومواعيدهم ←</div>' : "");
+    return filter
+      ? '<button type="button" class="stat" data-home-filter="' + filter + '">' + inner + "</button>"
+      : '<div class="stat">' + inner + "</div>";
+  }
+  function homeDetailRow(name, main, sub){
+    return '<div class="detail-row"><div class="grow">' + personCell(name, sub || "") +
+      '</div><b>' + main + "</b></div>";
   }
   function nowRow(s){
     var now = nowDate();
@@ -2463,17 +2493,61 @@
     var nowFiltered = nowList.filter(function(s){ return matches(s.name); });
     elById("cards").innerHTML =
       statCard(isSelectedToday ? "حاضر النهاردة" : "حاضر في اليوم ده", presentCount, "green",
-        "من " + dailyFiltered.length + " موظف" + (query ? " مطابقين للبحث" : ""), "i-cal") +
+        "من " + dailyFiltered.length + " موظف" + (query ? " مطابقين للبحث" : ""), "i-cal", "present") +
       statCard(isSelectedToday ? "لسه ما حضرش" : "غايب",
         isSelectedToday ? notYetCount : absentCount, "red",
         "غايب " + absentCount + " · لسه ما حضرش " + notYetCount +
-        " · راحة أو إجازة " + restCount, "i-users") +
+        " · راحة أو إجازة " + restCount, "i-users", "notyet") +
       statCard("موجودين دلوقتي", nowFiltered.length, "blue",
-        nowFiltered.length ? "لسه في الشيفت" : "مفيش حد في الشيفت حاليًا", "i-clock") +
-      '<div class="stat"><div class="row"><span class="label">آخر بصمة</span>' +
+        nowFiltered.length ? "لسه في الشيفت" : "مفيش حد في الشيفت حاليًا", "i-clock", "now") +
+      '<button type="button" class="stat" data-view="recent"><div class="row"><span class="label">آخر بصمة</span>' +
       '<span class="icon"><svg><use href="#i-finger"/></svg></span></div>' +
       '<div class="value small">' + (last ? fmtTime(last.dt) : "—") + "</div>" +
-      '<div class="foot">' + (last ? "<bdi>" + esc(last.name) + "</bdi> · " + last.type + " · " + fmtDateShort(last.dt) : "") + "</div></div>";
+      '<div class="foot">' + (last ? "<bdi>" + esc(last.name) + "</bdi> · " + last.type + " · " + fmtDateShort(last.dt) : "") + '</div><div class="tap-hint">دوس عشان تشوف آخر البصمات ←</div></button>';
+    var pendingHome = SELF_RECORDS.filter(function(r){ return r.status === "pending"; });
+    elById("home-pending").innerHTML = pendingHome.length
+      ? '<button type="button" class="pending-banner" data-view="alerts"><span>⏳ طلبات مستنية موافقتك — دوس عشان تفتحها</span><span class="count">' + pendingHome.length + "</span></button>"
+      : "";
+    var presentRows = dailyFiltered.filter(function(r){ return r.started; });
+    var notYetRows = dailyFiltered.filter(function(r){
+      return isSelectedToday
+        ? (r.status === "Not Yet" || r.status === "Not Started")
+        : r.status === "Absent";
+    });
+    var problemRows = dailyFiltered.filter(function(r){
+      return r.status === "Missing Check-Out" || r.status === "Absent";
+    });
+    function detailPanel(key, title, rowsHtml, empty){
+      return '<div data-detail-panel="' + key + '" hidden><div class="panel-head"><h3>' + title +
+        '</h3><button type="button" class="btn secondary small" data-home-filter="">إغلاق</button></div>' +
+        (rowsHtml || '<div class="empty">' + empty + "</div>") + "</div>";
+    }
+    elById("home-detail").innerHTML =
+      detailPanel("present", (isSelectedToday ? "اللي حضروا النهاردة" : "اللي حضروا في اليوم ده") + " (" + presentRows.length + ")",
+        presentRows.map(function(r){ return homeDetailRow(r.name,
+          "حضور " + fmtTime(r.checkIn) + " · انصراف " + fmtCheckOut(r.checkIn, r.outShown),
+          badge(r.status, r.statusLabel).replace(/<[^>]+>/g, "") + " · شغل " + fmtHours(r.worked) + " ساعة"); }).join(""),
+        "مفيش حد حضر لسه.") +
+      detailPanel("notyet", (isSelectedToday ? "اللي لسه ما حضروش" : "الغايبين") + " (" + notYetRows.length + ")",
+        notYetRows.map(function(r){ return homeDetailRow(r.name,
+          badge(r.status, r.statusLabel).replace(/<[^>]+>/g, ""),
+          "أيام راحته " + restScheduleLabel(empByName(r.name))); }).join(""),
+        "مفيش حد في القايمة دي.") +
+      detailPanel("now", "الموجودين دلوقتي (" + nowFiltered.length + ")",
+        nowFiltered.map(function(s){ return homeDetailRow(s.name,
+          "حضور " + fmtTime(s.checkIn),
+          "بقاله " + fmtHours((now - s.checkIn) / 3600000) + " ساعة في الشيفت"); }).join(""),
+        "مفيش حد في الشيفت دلوقتي.") +
+      detailPanel("problems", "مشاكل بس (" + (problemRows.length + pendingHome.length) + ")",
+        problemRows.map(function(r){ return homeDetailRow(r.name,
+          r.status === "Missing Check-Out" ? "⚠ ناقص بصمة انصراف" : "⚠ غايب",
+          r.checkIn ? "حضور " + fmtTime(r.checkIn) : fmtDateLong(selected)); }).join("") +
+        pendingHome.map(function(r){
+          var meta = SELF_RECORD_TYPES[r.type] || {label:r.type};
+          return homeDetailRow(r.name, "⏳ طلب " + meta.label + " مستني موافقة",
+            fmtDateShort(parseDay(r.date)) + (r.note ? " · " + r.note : ""));
+        }).join(""),
+        "مفيش مشاكل ولا طلبات معلقة 🎉");
     elById("home-now").innerHTML = nowFiltered.length
       ? nowFiltered.slice(0, 5).map(nowRow).join("")
       : '<div class="empty">مفيش حد في الشيفت دلوقتي.</div>';
@@ -2533,6 +2607,12 @@
     elById("employees-grid").innerHTML = empView.length
       ? empView.map(function(e){
           var m = monthByName[e.name], d = dailyByName[e.name];
+          var prof = profileOf(e.name);
+          var phoneDigits = String(prof.phone || "").replace(/[^0-9]/g, "");
+          var waDigits = phoneDigits.indexOf("0") === 0 ? "20" + phoneDigits.slice(1) : phoneDigits;
+          var localNote = "";
+          try { localNote = localStorage.getItem("fhg-quick-note-" + e.name) || ""; } catch(err) {}
+          var noteText = localNote || prof.notes || "";
           return '<div class="emp-card"><div class="person">' + avatarHtml(e) +
             '<div class="who"><b>' + esc(e.name) + "</b><span>كود " + esc(e.pin || "—") +
             " · أيام الراحة: " + restScheduleLabel(e) + "</span></div>" +
@@ -2542,8 +2622,16 @@
             "<div><b>" + m.absent + "</b><span>أيام غياب</span></div>" +
             "<div><b>" + fmtHours(m.worked) + "</b><span>ساعات شغل</span></div>" +
             "<div><b>" + fmtHours(m.shortage) + " / " + fmtHours(m.overtime) + "</b><span>نقص / زيادة</span></div></div>" +
-            '<button type="button" class="btn secondary small" data-profile="' + esc(e.name) +
-            '">فتح الكارت</button></div>';
+            '<div class="quick-note"><b>ملاحظة:</b> <span class="quick-note-text">' +
+            esc(noteText || "مفيش ملاحظة") + "</span></div>" +
+            '<div class="emp-actions">' +
+            '<button type="button" class="btn secondary small" data-profile="' + esc(e.name) + '">فتح الكارت</button>' +
+            (phoneDigits
+              ? '<a class="btn secondary small" href="tel:+' + waDigits + '">📞 اتصال</a>' +
+                '<a class="btn secondary small" target="_blank" rel="noopener" href="https://wa.me/' + waDigits + '">واتساب</a>'
+              : '<button type="button" class="btn secondary small" disabled title="مفيش رقم تليفون محفوظ">📞 مفيش رقم</button>') +
+            '<button type="button" class="btn secondary small" data-quick-note="' + esc(e.name) + '">✏ ملاحظة سريعة</button>' +
+            "</div></div>";
         }).join("")
       : '<div class="panel empty">مفيش موظفين مطابقين لبحثك.</div>';
 
@@ -5143,5 +5231,56 @@
   }
 })();
 </script>
-<script>document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('form').forEach(function(f){if(f.id==='toolbar'||f.id==='monthdetail-controls')return;f.addEventListener('submit',function(e){e.preventDefault();});f.querySelectorAll('input,button,select,textarea').forEach(function(el){el.disabled=true;});});['money-clear-all'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=true;});});</script></body>
+<script>document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('form').forEach(function(f){if(f.id==='toolbar'||f.id==='monthdetail-controls')return;f.addEventListener('submit',function(e){e.preventDefault();});f.querySelectorAll('input,button,select,textarea').forEach(function(el){el.disabled=true;});});['money-clear-all'].forEach(function(id){var el=document.getElementById(id);if(el)el.disabled=true;});});</script>
+<script>
+(function(){
+  document.addEventListener("click",function(e){
+    var f=e.target.closest&&e.target.closest("[data-home-filter]");
+    if(f){
+      var key=f.getAttribute("data-home-filter");
+      var box=document.getElementById("home-detail");
+      if(!box)return;
+      var panels=box.querySelectorAll("[data-detail-panel]");
+      var show=false;
+      panels.forEach(function(p){
+        var on=key&&p.getAttribute("data-detail-panel")===key;
+        if(on&&!p.hidden)on=false;
+        p.hidden=!on; if(on)show=true;
+      });
+      box.hidden=!show;
+      if(show)box.scrollIntoView({behavior:"smooth",block:"start"});
+      return;
+    }
+    var q=e.target.closest&&e.target.closest("[data-quick-note]");
+    if(q){
+      var name=q.getAttribute("data-quick-note");
+      var card=q.closest(".emp-card");
+      var span=card&&card.querySelector(".quick-note-text");
+      var cur=span&&span.textContent!=="مفيش ملاحظة"?span.textContent:"";
+      var val=window.prompt("ملاحظة سريعة على "+name+" (بتتحفظ على الجهاز ده في النسخة الأوفلاين بس):",cur);
+      if(val===null)return;
+      try{localStorage.setItem("fhg-quick-note-"+name,val);}catch(err){}
+      if(span)span.textContent=val||"مفيش ملاحظة";
+    }
+  });
+  function countUp(el){
+    var target=parseFloat(el.getAttribute("data-count"));
+    if(isNaN(target)||el.dataset.counted)return;
+    el.dataset.counted="1";
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    var start=null;
+    function step(ts){
+      if(!start)start=ts;
+      var p=Math.min(1,(ts-start)/550);
+      el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(step);else el.textContent=target;
+    }
+    requestAnimationFrame(step);
+  }
+  function scan(){document.querySelectorAll(".cards .value[data-count]").forEach(countUp);}
+  new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",scan);
+})();
+</script>
+</body>
 </html>
